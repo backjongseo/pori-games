@@ -5,11 +5,11 @@ const PEOPLE = {
   jongseo: { name: '종서', skin: '#efb893', top: '#26282d', pants: '#8a7a5c', shoe: '#d8562f' },
   jongin: { name: '종인', skin: '#f3c4a4', top: '#ffffff', pants: '#3f62a0', shoe: '#e9e4da' },
 };
-// 귀 한 짝의 모양: 넓은 밑동에서 올라가 끝이 앞으로 넘어오는 납작한 삼각형
+// 귀 한 짝의 모양: 넓은 밑동에서 조금 올라갔다가 끝이 앞으로 접혀 내려오는 납작한 삼각형
 const earShape = () => {
-  const path = new T3.CatmullRomCurve3([[0, -.09, 0], [0, .05, -.015], [0, .19, -.005], [0, .255, .06], [0, .215, .135], [0, .13, .165]].map(p => new T3.Vector3(...p))), N = 18, M = 14, P = [], I = [];
+  const path = new T3.CatmullRomCurve3([[0, -.1, -.03], [0, .02, -.02], [0, .1, .02], [0, .11, .1], [0, .03, .19], [0, -.09, .245], [0, -.19, .265]].map(p => new T3.Vector3(...p))), N = 24, M = 16, P = [], I = [];
   for (let i = 0; i <= N; i++) {
-    const t = i / N, c = path.getPoint(t), d = path.getTangent(t), w = .15 * Math.sqrt(Math.max(0, 1 - t ** 2.4)) * (1 - t * .3) + .002, h = .045 * Math.sqrt(Math.max(0, 1 - t ** 4)) + .002;
+    const t = i / N, c = path.getPoint(t), d = path.getTangent(t), w = .165 * Math.sqrt(Math.max(0, 1 - t ** 5)) * (1 - t * t * .62) + .002, h = .042 * Math.sqrt(Math.max(0, 1 - t ** 6)) + .002;
     for (let j = 0; j < M; j++) { const a = j / M * Math.PI * 2, u = Math.sin(a) * h; P.push(Math.cos(a) * w, c.y - d.z * u, c.z + d.y * u); }
   }
   for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) { const a = i * M + j, b = i * M + (j + 1) % M; I.push(a, a + M, b, b, a + M, b + M); }
@@ -45,18 +45,27 @@ const Models = {
   },
 
   fori(wear = Closet.wear) {
-    const W = '#f7ecd6', C = '#dcb684', E = '#b98352', g = new T3.Group();
-    const b = new Toy().ball(.33, W, 0, .78, .28, .95, 1.08, 1.05).ball(.32, C, 0, .8, -.12, .9, .92, 1.5).ball(.3, W, 0, .76, -.5, .95, 1, 1).ball(.3, W, 0, .68, -.05, .85, .7, 1.7).ball(.22, W, 0, 1, .44, .9, 1.2, .9);
-    b.tor(.2, .045, '#1f8a50', 0, 1.02, .46, 1.05, 0, 0).ball(.05, '#e0b040', 0, .87, .64);
-    const H = new Toy().ball(.31, W, 0, 0, 0, .98, .94, .98).ball(.17, W, 0, -.09, .3, .9, .78, 1.25).ball(.062, '#4c2d27', 0, -.03, .52, 1.15, .85, .8);
-    H.ball(.04, '#1b1412', -.13, .06, .27).ball(.04, '#1b1412', .13, .06, .27).box(.1, .014, .02, .005, '#6d4a3c', 0, -.17, .46);
-    const h0 = H.parts.length, b0 = b.parts.length; Closet.dress(wear, H, b); const fit = new T3.Matrix4().makeScale(.74, .74, .74); for (let i = h0; i < H.parts.length; i++) H.parts[i][2].premultiply(fit); const fb = new T3.Matrix4().makeScale(.78, .78, .78).setPosition(0, .32, .08); for (let i = b0; i < b.parts.length; i++) b.parts[i][2].premultiply(fb);
+    // 크림색 털, 넓은 볼, 활짝 웃는 입, 접힌 귀, 짙은 가슴줄
+    const W = '#f6e8c8', L1 = '#fcf4e0', C = '#ecd3a0', E = '#e3bf8d', K = '#33353b', g = new T3.Group(), PI = Math.PI;
+    const b = new Toy().ball(.33, W, 0, .78, .28, 1, 1.08, 1.05).ball(.33, W, 0, .79, -.12, .92, .95, 1.5).ball(.3, C, 0, .87, -.16, .8, .78, 1.6).ball(.31, W, 0, .77, -.5, .98, 1, 1).ball(.3, L1, 0, .66, -.05, .85, .7, 1.7).ball(.25, W, 0, 1.02, .42, 1, 1.15, .95);
+    // 목과 가슴의 복슬복슬한 털
+    for (let i = 0; i < 9; i++) { const a = (i / 8 - .5) * 3.6; b.ball(.1, i % 2 ? L1 : '#f9efd8', Math.sin(a) * .255, .83 + (i % 2) * .025, .42 + Math.cos(a) * .2, .92, 1.75, .62, -.3 * Math.cos(a), a, Math.sin(a) * .3); }
+    b.ball(.2, L1, 0, .8, .5, 1.05, 1.15, .72);
+    b.tor(.285, .026, '#a5552f', 0, 1.01, .44, -1.3, 0, 0).ball(.036, '#d8a13a', .06, .895, .725); // 목줄
+    b.add(geo('strap', () => new T3.TorusGeometry(.4, .036, 8, 32)), K, 0, .82, .255, -1.2, 0, 0, .86, 1, 1).box(.08, .28, .036, .012, K, 0, .54, .59, .5).tor(.328, .034, K, 0, .8, -.06, 0, 0, 0).box(.12, .06, .07, .02, '#8b8f99', 0, .665, .645, -.1); // 가슴줄
+    const H = new Toy().ball(.34, W, 0, .04, -.01, 1.06, .96, .95).ball(.2, W, -.19, -.1, .06, 1, 1.05, .95).ball(.2, W, .19, -.1, .06, 1, 1.05, .95);
+    for (const s of [-1, 1]) for (let i = 0; i < 4; i++) H.ball(.09, i % 2 ? L1 : W, s * (.345 - i * .06), -.13 - i * .055, .02 + i * .025, .62, 1.35, .8, 0, 0, s * (.5 - i * .1));
+    H.ball(.185, L1, 0, -.085, .27, 1.12, .78, .95).ball(.1, '#ddcfb2', 0, -.05, .375, 1.15, .85, .75).ball(.076, '#2b2220', 0, -.005, .44, 1.25, .92, .75).ball(.018, '#b9a9a2', -.025, .035, .488, 1.5, .8, .6);
+    H.ball(.16, '#5a201c', 0, -.19, .27, 1.05, .72, .82).ball(.15, W, 0, -.285, .2, 1.05, .6, .95).ball(.085, '#f08c84', 0, -.245, .375, .95, 1.25, .42, -.25).box(.01, .14, .012, .004, '#cf6a66', 0, -.235, .413, -.25); // 활짝 벌린 입과 혀
+    for (const s of [-1, 1]) H.tor(.13, .014, '#3a2420', s * .115, -.075, .335, .22, s * .5, s > 0 ? -PI / 2 - .55 : PI - .15, PI / 2 + .7); // 웃는 입꼬리
+    for (const s of [-1, 1]) H.ball(.056, '#8a6a4a', s * .145, .075, .272, 1.08, 1.05, .7).ball(.049, '#1d1512', s * .145, .075, .285, 1, 1.08, .8).ball(.015, '#ffffff', s * .145 + .015, .096, .322).ball(.05, '#efdcb2', s * .125, .185, .272, 1.1, .5, .4, -.5, 0, s * -.25);
+    const h0 = H.parts.length, b0 = b.parts.length; Closet.dress(wear, H, b); const fit = new T3.Matrix4().makeScale(.84, .84, .84); for (let i = h0; i < H.parts.length; i++) H.parts[i][2].premultiply(fit); const fb = new T3.Matrix4().makeScale(.84, .84, .84).setPosition(0, .27, .07); for (let i = b0; i < b.parts.length; i++) b.parts[i][2].premultiply(fb);
     const head = H.mesh(); head.position.set(0, 1.32, .62);
-    // 풍산개 귀: 쫑긋 서다가 끝이 반쯤 앞으로 접힙니다. 한쪽에 하나씩, 따로 움직입니다. flap(k): 0이면 평소, 1이면 옆으로 활짝 펴집니다.
-    const ears = [-1, 1].map(s => { const m = new Toy().add(geo('ear', earShape), E).mesh(); m.position.set(s * .17, .2, -.02); m.rotation.y = s * .3; head.add(m); return m; });
-    const flap = k => ears.forEach((m, i) => { const s = i ? 1 : -1; m.rotation.z = -s * (.28 + k * .5); m.scale.setScalar(1 + Math.max(0, k) * .18); }); flap(0);
-    const tail = new Toy().ball(.1, W, 0, .05, -.05).ball(.12, W, 0, .18, -.14).ball(.12, C, 0, .32, -.15).ball(.09, W, 0, .43, -.09).mesh(); tail.position.set(0, .9, -.74);
-    const leg = () => new Toy().cyl(.1, .07, .56, W, 0, -.25, 0, 0, 0, 0, 8).ball(.09, W, 0, -.52, .04, 1, .65, 1.35).mesh();
+    // 귀는 한쪽에 하나씩, 따로 움직입니다. flap(k): 0이면 평소, 1이면 옆으로 활짝 펴집니다.
+    const ears = [-1, 1].map(s => { const m = new Toy().add(geo('ear', earShape), E).mesh(); m.position.set(s * .23, .25, -.02); m.rotation.order = 'ZYX'; m.rotation.y = s * .62; head.add(m); return m; });
+    const flap = k => ears.forEach((m, i) => { const s = i ? 1 : -1; m.rotation.z = s * (-.12 + k * .6); m.scale.setScalar(1 + Math.max(0, k) * .12); }); flap(0);
+    const tail = new Toy().ball(.1, W, 0, .03, -.04).ball(.125, W, 0, .13, -.15).ball(.15, W, 0, .27, -.22).ball(.145, L1, 0, .41, -.19).ball(.11, L1, 0, .5, -.09).mesh(); tail.position.set(0, .9, -.74);
+    const leg = () => new Toy().cyl(.115, .08, .56, W, 0, -.25, 0, 0, 0, 0, 10).ball(.1, L1, 0, -.52, .04, 1, .65, 1.3).mesh();
     const L = [[-.17, .34], [.17, .34], [-.17, -.52], [.17, -.52]].map(([X, Z]) => { const l = leg(); l.position.set(X, .56, Z); g.add(l); return l; }); g.add(b.mesh(), head, tail);
     let cp = null; const CP = { cape: ['#ff4030', '#ffd21f'], capeb: ['#2b7bff', '#ffffff'], capeg: ['#ffc928', '#ff7a1f'] }[wear.back]; if (CP) { cp = new Toy().box(.5, .04, .85, .02, CP[0], 0, 0, -.42).box(.52, .045, .1, .02, CP[1], 0, 0, -.82).mesh(); cp.position.set(0, 1.12, .26); cp.rotation.x = .2; g.add(cp); }
     g.userData = { head, tail, L, ears, flap, cape: cp, walk(t, k = 1) { L.forEach((l, i) => l.rotation.x = Math.sin(t + (i === 0 || i === 3 ? 0 : Math.PI)) * .65 * k); tail.rotation.z = Math.sin(t * 1.7) * .4; head.position.y = 1.32 + Math.sin(t * 2) * .025 * k; } };

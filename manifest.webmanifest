@@ -1,5 +1,5 @@
 {
-  "name": "포리네 미니 게임", "short_name": "포리네 게임", "lang": "ko",
+  "name": "포리의 하루 미니 게임", "short_name": "포리의 하루", "lang": "ko",
   "description": "강아지 포리와 함께하는 쉽고 신나는 미니 게임 네 가지",
   "id": "/pori-games/", "start_url": "./", "scope": "./", "display": "fullscreen", "display_override": ["fullscreen", "standalone"],
   "background_color": "#5cc6ff", "theme_color": "#5cc6ff", "categories": ["games"],

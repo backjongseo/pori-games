@@ -18,8 +18,9 @@ const Closet = (() => {
   let bag = get('bag', null), own = get('own', null), on = get('outfit', null), love = +get('love', 0) || 0;
   if (!bag || !own || !on) {
     const old = +get('snacks', 0) || 0, was = { straw: 60, shades: 150, scarf: 280, ribbon: 450, party: 650, gat: 900, crown: 1300 }, n = Math.floor(old / 4); bag = { potato: n + 5, sweet: n + 5, chicken: n + 5, egg: n + 5 };
-    own = ['back-cape', ...items.filter(i => was[i.k] && old >= was[i.k]).map(i => i.id)]; on = { back: 'back-cape' }; const w = items.find(i => i.k === get('worn', 'cape') && own.includes(i.id)); if (w) on[w.slot] = w.id;
+    own = ['back-cape', ...items.filter(i => was[i.k] && old >= was[i.k]).map(i => i.id)]; on = {}; const w = items.find(i => i.k === get('worn', 'cape') && own.includes(i.id)); if (w) on[w.slot] = w.id;
   }
+  if (!get('newlook', 0)) { set('newlook', 1); if (on.back === 'back-cape') { delete on.back; set('outfit', on); } } // 새 모습은 가슴줄이 보이도록 처음에는 망토를 벗겨 둡니다. 망토는 옷장에 그대로 있습니다.
   const save = () => { set('bag', bag); set('own', own); set('outfit', on); set('love', love); };
   const LV = [0, 10, 25, 45, 70, 100, 140, 190, 250, 320], lv = () => LV.filter(x => love >= x).length;
   let tryOn = null;
@@ -55,7 +56,7 @@ const Closet = (() => {
       if (f === 'shades') H.box(.28, .19, .08, .05, '#15171c', -.18, .09, .4).box(.28, .19, .08, .05, '#15171c', .18, .09, .4).box(.16, .04, .05, .015, '#15171c', 0, .13, .43).box(.08, .03, .02, .01, '#8fd3ff', -.22, .13, .445).box(.08, .03, .02, .01, '#8fd3ff', .14, .13, .445);
       if (f === 'heart') { for (const s of [-1, 1]) H.ball(.095, '#ff3d6e', s * .18 - .065, .14, .41, 1, 1, .4).ball(.095, '#ff3d6e', s * .18 + .065, .14, .41, 1, 1, .4).cone(.145, .2, '#ff3d6e', s * .18, .02, .41, Math.PI, 0, 0, 14); H.box(.12, .03, .03, .01, '#ff3d6e', 0, .13, .42); }
       if (f === 'star') { for (const s of [-1, 1]) { for (let i = 0; i < 5; i++) H.cone(.07, .15, '#ffd21f', s * .19 + Math.sin(i * 1.2566) * .1, .1 + Math.cos(i * 1.2566) * .1, .41, 0, 0, -i * 1.2566, 4); H.ball(.1, '#17224d', s * .19, .1, .42, 1, 1, .4); } H.box(.12, .03, .03, .01, '#ffd21f', 0, .11, .42); }
-      if (f === 'must') H.ball(.1, '#2b1a12', -.13, -.13, .66, 1.7, .65, .6, 0, 0, .3).ball(.1, '#2b1a12', .13, -.13, .66, 1.7, .65, .6, 0, 0, -.3).cone(.05, .16, '#2b1a12', -.31, -.13, .63, 0, 0, 1.1, 8).cone(.05, .16, '#2b1a12', .31, -.13, .63, 0, 0, -1.1, 8);
+      if (f === 'must') H.ball(.1, '#2b1a12', -.13, -.09, .56, 1.7, .65, .6, 0, 0, .3).ball(.1, '#2b1a12', .13, -.09, .56, 1.7, .65, .6, 0, 0, -.3).cone(.05, .16, '#2b1a12', -.31, -.09, .53, 0, 0, 1.1, 8).cone(.05, .16, '#2b1a12', .31, -.09, .53, 0, 0, -1.1, 8);
       if (n === 'scarf') b.tor(.3, .11, '#e8413c', 0, .9, .5, 1, 0, 0).tor(.31, .04, '#ffffff', 0, .95, .5, 1, 0, 0).box(.16, .5, .1, .05, '#e8413c', .2, .62, .72, -.1, 0, .2).box(.17, .08, .11, .03, '#ffffff', .24, .46, .74, -.1, 0, .2);
       if (n === 'bow') b.cone(.15, .26, '#2b7bff', -.15, .82, .8, 0, 0, -1.57, 10).cone(.15, .26, '#2b7bff', .15, .82, .8, 0, 0, 1.57, 10).ball(.07, '#ffd21f', 0, .82, .84);
       if (n === 'bell') b.tor(.29, .05, '#e02d1f', 0, .92, .5, 1, 0, 0).ball(.13, '#ffc928', 0, .74, .8).box(.18, .025, .05, .01, '#a86f00', 0, .7, .91).ball(.03, '#a86f00', 0, .66, .91);
