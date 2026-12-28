@@ -20,7 +20,7 @@ const Closet = (() => {
     const old = +get('snacks', 0) || 0, was = { straw: 60, shades: 150, scarf: 280, ribbon: 450, party: 650, gat: 900, crown: 1300 }, n = Math.floor(old / 4); bag = { potato: n + 5, sweet: n + 5, chicken: n + 5, egg: n + 5 };
     own = ['back-cape', ...items.filter(i => was[i.k] && old >= was[i.k]).map(i => i.id)]; on = {}; const w = items.find(i => i.k === get('worn', 'cape') && own.includes(i.id)); if (w) on[w.slot] = w.id;
   }
-  if (!get('newlook', 0)) { set('newlook', 1); if (on.back === 'back-cape') { delete on.back; set('outfit', on); } } // 새 모습은 가슴줄이 보이도록 처음에는 망토를 벗겨 둡니다. 망토는 옷장에 그대로 있습니다.
+  if (!get('newlook', 0)) { set('newlook', 1); if (on.back === 'back-cape') { delete on.back; set('outfit', on); } } // 새 모습이 잘 보이도록 처음에는 망토를 벗겨 둡니다. 망토는 옷장에 그대로 있습니다.
   const save = () => { set('bag', bag); set('own', own); set('outfit', on); set('love', love); };
   const LV = [0, 10, 25, 45, 70, 100, 140, 190, 250, 320], lv = () => LV.filter(x => love >= x).length;
   let tryOn = null;
