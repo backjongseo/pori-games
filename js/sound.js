@@ -1,11 +1,14 @@
 // 소리: config.js에 파일이 있으면 그 파일을, 없거나 읽지 못하면 간단한 전자음을 냅니다.
 const Sound = (() => {
-  let ac = null, out = null, bus = null, on = true, node = null, file = null, want = '', noise;
+  let ac = null, out = null, bus = null, veil = null, calm = false, room = 1, dec = null, on = true, node = null, file = null, want = '', noise;
   try { on = localStorage.getItem('fori-sound') !== 'off'; } catch {}
   const bufs = {};
   // 파일을 한 번만 읽어 둡니다. 이음매 없이 반복하고, 여러 번 겹쳐 낼 수 있습니다.
-  const load = src => bufs[src] || (bufs[src] = fetch(src).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((y, n) => ac.decodeAudioData(b, y, n))).then(b => (load.ok[src] = b)));
+  const load = src => bufs[src] || (bufs[src] = fetch(src).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((y, n) => (ac || dec).decodeAudioData(b, y, n))).then(b => (load.ok[src] = b)));
   load.ok = {};
+  // 화면을 누르기 전에 미리 풀어 두어, 누르는 순간 음악이 늦지 않고 바로 시작되게 합니다.
+  try { dec = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(2, 1, 44100); } catch {}
+  const early = l => { if (dec || ac) for (const s of l) if (s) load(s).catch(() => { delete bufs[s]; }); };
   const tone = (f, at, d, type = 'sine', v = .18, to = f) => {
     const o = ac.createOscillator(), g = ac.createGain(); at = Math.max(at, ac.currentTime);
     o.type = type; o.frequency.setValueAtTime(f, at); if (to !== f) o.frequency.exponentialRampToValueAtTime(to, at + d);
@@ -19,9 +22,9 @@ const Sound = (() => {
     star: () => run([988, 1319], .06, .14, .13), good: () => run([523, 659, 784], .08, .22), bad: () => tone(240, now(0), .32, 'sawtooth', .1, 110), level: () => run([523, 659, 784, 1047], .09, .28, .19),
     bite: () => run([784, 784], .12, .1), reel: () => tone(210, now(0), .05, 'square', .06), splash: () => { tone(700, now(0), .22, 'sine', .13, 180); hiss(now(0), .25, .12); },
     boost: () => tone(180, now(0), .7, 'sawtooth', .09, 900), stomp: k => { tone(260 * 2 ** (Math.min(k, 10) / 12), now(0), .16, 'square', .1, 620 * 2 ** (Math.min(k, 10) / 12)); hiss(now(0), .06, .12); }, coin: () => { tone(1175, now(0), .06, 'square', .05); tone(1568, now(.06), .16, 'square', .05); }, bark: () => { tone(420, now(0), .1, 'sawtooth', .14, 190); tone(460, now(.15), .12, 'sawtooth', .14, 200); },
-    hop: () => tone(420, now(0), .16, 'sine', .16, 980), hop2: () => { tone(620, now(0), .14, 'sine', .16, 1500); run([1568, 2093], .07, .14, .08); }, warn: () => run([880, 880], .16, .1, .16), zap: () => { tone(1200, now(0), .3, 'sawtooth', .1, 90); hiss(now(0), .3, .22); }, smash: () => { tone(150, now(0), .2, 'square', .13, 50); hiss(now(0), .18, .2); }, finish: () => run([523, 659, 784, 1047, 784, 1047], .12, .32),
+    hop: () => tone(420, now(0), .16, 'sine', .16, 980), hop2: () => { tone(620, now(0), .14, 'sine', .16, 1500); run([1568, 2093], .07, .14, .08); }, warn: () => run([880, 880], .16, .1, .16), start: () => run([523, 659, 784, 1047, 1319], .07, .4, .16), turn: () => tone(500, now(0), .14, 'sine', .08, 900), zap: () => { tone(1200, now(0), .3, 'sawtooth', .1, 90); hiss(now(0), .3, .22); }, smash: () => { tone(150, now(0), .2, 'square', .13, 50); hiss(now(0), .18, .2); }, finish: () => run([523, 659, 784, 1047, 784, 1047], .12, .32),
   };
-  const LOUD = { tap: .3, count: .5, jump: .32, coin: .3, star: .4, warn: .5, bark: .95, hop: .5, hop2: .5 };
+  const LOUD = { tap: .3, count: .5, jump: .32, coin: .3, star: .4, warn: .5, bark: .95, hop: .5, hop2: .5, start: .5, turn: .45 };
   // 파일이 없을 때 쓰는 간단한 음악. 숫자는 음 높이(반음), 점은 쉼표. 한 칸은 반 박자, 마디마다 여덟 칸.
   const T = (bpm, key, chords, mel, drum = 1) => ({ bpm, key, chords, drum, mel: mel.trim().split(/\s+/).map(x => x === '.' ? null : +x) });
   const M = [0, 4, 7], m = [0, 3, 7], D = [0, 4, 7, 10];
@@ -59,33 +62,41 @@ const Sound = (() => {
       // 휴대폰은 손가락을 뗄 때만 소리를 허락하고, 전화나 화면 꺼짐 뒤에는 다시 멈춰 있기도 합니다.
       if (ac.state !== 'running') { const p = ac.resume(); if (p) p.catch(() => {}); const s = ac.createBufferSource(); s.buffer = ac.createBuffer(1, 1, 22050); s.connect(ac.destination); s.start(0); }
     } catch {}
-    if (ac && !unlock.done) { unlock.done = true; bus = ac.createGain(); bus.gain.value = on ? .5 : 0; bus.connect(ac.destination); for (const k in CONFIG.sounds) if (CONFIG.sounds[k]) load(CONFIG.sounds[k]).catch(() => {}); }
+    if (ac && !unlock.done) { unlock.done = true; bus = ac.createGain(); bus.gain.value = on ? .5 : 0; veil = ac.createBiquadFilter(); veil.type = 'lowpass'; veil.Q.value = .3; veil.frequency.value = calm ? 750 : 20000; bus.connect(veil).connect(ac.destination); for (const k in CONFIG.sounds) if (CONFIG.sounds[k]) load(CONFIG.sounds[k]).catch(() => {}); }
     if (ac && want && !node && !tune && !file) start(want);
     if (file && file.paused && on && !held) file.play().catch(() => {});
   }
-  const rate = () => Math.min(1.16, fast * 2 ** (up * .2 / 12)), stopNode = () => { if (node) { const [s, g] = node; node = null; try { g.gain.setTargetAtTime(0, ac.currentTime, .12); s.stop(ac.currentTime + .6); } catch {} } };
+  const FADE = .7; let quietAt = 0; const rate = () => Math.min(1.16, fast * 2 ** (up * .2 / 12)), stopNode = () => { if (node) { const [s, g] = node; node = null; try { const c = ac.currentTime, v = g.gain.value; g.gain.cancelScheduledValues(c); g.gain.setValueAtTime(v, c); g.gain.linearRampToValueAtTime(0, c + FADE); s.stop(c + FADE + .05); quietAt = c + FADE; } catch {} } };
   const beep = n => { if (tunes[n] && want === n) { tune = tunes[n]; clearInterval(timer); timer = setInterval(pump, 80); } };
   function start(n) {
     const src = CONFIG.music[n]; if (!src) return beep(n); if (!ac) return;
-    load(src).then(b => { if (want !== n || node) return; const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; s.loop = true; s.playbackRate.value = rate(); g.gain.setValueAtTime(0, ac.currentTime); g.gain.linearRampToValueAtTime(1, ac.currentTime + .25); s.connect(g).connect(bus); s.start(); node = [s, g]; })
+    load(src).then(b => { if (want !== n || node) return; const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; s.loop = true; const lp = (CONFIG.loops || {})[n]; if (lp && b.duration > lp[1] - .1) { s.loopStart = lp[0]; s.loopEnd = lp[1]; } s.playbackRate.value = rate(); g.gain.value = 1;
+      // 앞 음악이 거의 사라진 다음, 새 음악의 도입부부터 시작합니다.
+      s.connect(g).connect(bus); s.start(Math.max(ac.currentTime + .03, quietAt - .15)); node = [s, g]; for (const k in CONFIG.music) if (k !== n && k !== 'home') { delete bufs[CONFIG.music[k]]; delete load.ok[CONFIG.music[k]]; } })
       .catch(() => { if (want !== n || file) return; file = new Audio(src); file.loop = true; file.volume = .5; file.onerror = () => { file = null; beep(n); }; if (on && !held) file.play().catch(() => {}); });
   }
-  const level = () => { if (bus) bus.gain.setTargetAtTime(on && !held ? .5 : 0, ac.currentTime, .06); };
-  addEventListener('visibilitychange', () => { if (!ac) return; if (document.hidden) { ac.suspend(); if (quiet) quiet.pause(); } else { const p = ac.resume(); if (p) p.catch(() => {}); } });
+  // 멈춤, 결과, 시범 영상에서는 음악을 끄지 않고 옆방에서 들리듯 작고 부드럽게 만듭니다.
+  const level = (k = .18) => { if (!bus) return; const c = ac.currentTime; bus.gain.setTargetAtTime(on ? .5 * (calm || held ? .5 : 1) * room : 0, c, k); veil.frequency.setTargetAtTime(calm || held ? 750 : 20000, c, k); };
+  addEventListener('visibilitychange', () => { if (!ac) return; if (document.hidden) { ac.suspend(); if (quiet) quiet.pause(); } else { if (bus) { bus.gain.cancelScheduledValues(0); bus.gain.setValueAtTime(0, ac.currentTime); level(.5); } const p = ac.resume(); if (p) p.catch(() => {}); } });
   for (const k of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) addEventListener(k, unlock, { capture: true, passive: true });
   return {
     play(n, k = 0) {
-      if (!on) return; const b = load.ok[CONFIG.sounds[n]];
+      if (!on || !ac) return; const b = load.ok[CONFIG.sounds[n]];
       if (b) { const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; g.gain.value = LOUD[n] || .6; s.connect(g).connect(out); s.start(); return; }
-      if (ac && synth[n]) try { synth[n](k); } catch {}
+      if (synth[n]) try { synth[n](k); } catch {}
     },
     // 단계가 오를수록 음을 높이고 빠르게 합니다.
     lift(n, k = 1) { up = n; fast = k; if (node) node[0].playbackRate.setTargetAtTime(rate(), ac.currentTime, .4); },
-    music(n) {
-      if (want === n) { this.lift(0); return; } want = n; held = false; clearInterval(timer); if (file) file.pause(); file = null; tune = null; stopNode(); level(); idx = 0; next = 0; up = 0; fast = 1; start(n);
+    preload(l) { early(l.map(k => CONFIG.music[k] || CONFIG.sounds[k])); },
+    // 음악을 바꿉니다. v는 크기(1이 보통)입니다.
+    music(n, v = 1) {
+      room = v; calm = false; if (want === n) { held = false; level(); this.lift(0); return; } want = n; held = false; clearInterval(timer); if (file) file.pause(); file = null; tune = null; stopNode(); level(); idx = 0; next = 0; up = 0; fast = 1; start(n);
     },
+    // 음악을 서서히 없앱니다. 출발 신호 뒤에 새 음악이 시작될 자리를 비워 둡니다.
+    hush() { want = ''; clearInterval(timer); if (file) file.pause(); file = null; tune = null; stopNode(); },
+    soft(v) { calm = v; level(.3); },
     hold(v) { held = v; level(); if (file) v ? file.pause() : on && file.play().catch(() => {}); },
-    toggle() { on = !on; try { localStorage.setItem('fori-sound', on ? 'on' : 'off'); } catch {} level(); if (file) on ? file.play().catch(() => {}) : file.pause(); if (quiet) on ? quiet.play().catch(() => {}) : quiet.pause(); return on; },
+    toggle() { on = !on; try { localStorage.setItem('fori-sound', on ? 'on' : 'off'); } catch {} level(.06); if (file) on ? file.play().catch(() => {}) : file.pause(); if (quiet) on ? quiet.play().catch(() => {}) : quiet.pause(); return on; },
     get on() { return on; }, get state() { return { ac: ac && ac.state, music: !!node, quiet: !!quiet && !quiet.paused }; },
     buzz(ms) { try { navigator.vibrate && navigator.vibrate(ms); } catch {} },
   };

@@ -18,7 +18,12 @@
 <main id="app">
   <canvas id="view" aria-hidden="true"></canvas>
 
-  <section id="home" class="screen on">
+  <section id="title" class="screen on" aria-label="시작 화면">
+    <h1 aria-label="포리의 하루 미니 게임"><span aria-hidden="true"><i>포</i><i>리</i><i>의</i> <i>하</i><i>루</i></span><em aria-hidden="true"><i>미</i><i>니</i> <i>게</i><i>임</i></em></h1>
+    <button id="enter" data-act="enter"><span>화면을 눌러 시작하세요</span></button>
+  </section>
+
+  <section id="home" class="screen">
     <header><h1>포리의 하루<br><em>미니 게임</em></h1><div id="tools"><button class="round" id="full" data-act="full" aria-label="전체 화면" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg></button><button class="round" data-act="sound" aria-label="소리 켜고 끄기"></button></div></header>
     <div class="shelf">
       <nav id="cards"></nav>
@@ -32,6 +37,7 @@
     <div id="strip" tabindex="0"></div>
     <div id="dots" aria-hidden="true"></div>
     <div class="cNav"><button class="big plain" id="cPrev" data-act="prevPage">이전</button><b id="cmNo" role="status"></b><button class="big sun" id="cNext" data-act="nextPage">다음</button></div>
+    <button id="cover" data-act="openCover" aria-label="만화 펼치기"><span class="rays"></span><img src="img/comic/0.jpg" alt=""><small>가족들과 함께하는</small><b>천방지축<br>포리의 하루</b></button>
   </section>
 
   <section id="closet" class="screen">
@@ -76,6 +82,8 @@
       <button class="big plain" data-act="home">다른 게임 고르기</button>
     </div>
   </section>
+  <div id="wipe" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div id="boot"><svg viewBox="0 0 64 64" fill="#17224d" aria-hidden="true"><ellipse cx="32" cy="42" rx="15" ry="12"/><ellipse cx="12" cy="28" rx="6" ry="8"/><ellipse cx="24" cy="16" rx="6.500" ry="9"/><ellipse cx="40" cy="16" rx="6.500" ry="9"/><ellipse cx="52" cy="28" rx="6" ry="8"/></svg><b>JS.Back</b><small>게임 제작</small></div>
   <div id="turn"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.500" width="10" height="19" rx="2.500"/><path d="M11 18.500h2"/></svg><p>휴대폰을 세워 주세요</p></div>
   <p id="nogl">이 기기에서는 3D 화면을 열 수 없습니다. 크롬이나 사파리 최신 버전으로 열어 주세요.</p>
 </main>

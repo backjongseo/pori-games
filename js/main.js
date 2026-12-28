@@ -8,11 +8,12 @@ const SVG = {
   sound: on => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z" fill="currentColor"/>${on ? '<path d="M15.500 9a4.200 4.200 0 010 6M18.300 6.500a8 8 0 010 11"/>' : '<path d="M16 9.500l5 5M21 9.500l-5 5"/>'}</svg>`,
   x: '<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="3.200" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
   arrow: r => `<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path transform="rotate(${r} 12 12)" d="M12 3l8 9h-4.500v8h-7v-8H4z"/></svg>`,
+  bolt: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M13.500 2L5 13.500h5.500L9.500 22 19 9.800h-6z"/></svg>',
   turn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4L3.500 8.500 8 13M4 8.500h10a5.500 5.500 0 010 11H8"/></svg>',
 };
 const icons = {}; for (const k of ['pee', 'poo']) { const c = document.createElement('canvas'); c.width = c.height = 96; icon(c.getContext('2d'), k, 48, 48, 88); icons[k] = c.toDataURL(); }
 let who = store.get('who', 'seungho'); if (!PEOPLE[who]) who = 'seungho';
-let run = null, cur = null, screen = 'home', tick = null, cdTimer = 0;
+let run = null, cur = null, screen = 'title', tick = null, cdTimer = 0;
 
 const show = id => { screen = id; document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); const s = $(id); s.scrollTop = 0; };
 const el = (t, txt, cls) => { const e = document.createElement(t); if (txt != null) e.textContent = txt; if (cls) e.className = cls; return e; };
@@ -37,9 +38,8 @@ function homeScene(solo) {
   };
   tick = dt => {
     t += dt; f.userData.tail.rotation.z = Math.sin(t * 6) * .4; f.userData.head.rotation.y = Math.sin(t * .6) * .4; P.forEach((p, i) => { p.userData.head.rotation.y = Math.sin(t * .5 + i * 2) * .3; if (i === 3) i = 2; /* 종서와 종인은 키가 같아 보이도록 함께 뜁니다 */ p.position.y = p.userData.home + Math.abs(Math.sin(t * 3.2 + i * 1.1)) * .16; p.userData.aL.rotation.z = -.1 - Math.abs(Math.sin(t * 3.2 + i * 1.1)) * (i === 1 ? 2.4 : .5); p.userData.aR.rotation.z = .1 + Math.abs(Math.sin(t * 3.2 + i * 1.1)) * (i === 1 ? 2.4 : .5); }); if (!solo) f.position.y = Math.abs(Math.sin(t * 4)) * .3; else { const tr = Closet.trail[Closet.wear.step]; if (tr && Math.random() < dt * 14) Stage.burst(f.position.x + Math.random() * 1.6 - .8, .3, 1.2, 1, [tr[Math.floor(Math.random() * tr.length)]], 2.6); f.userData.happy = Math.max(0, (f.userData.happy || 0) - dt); f.position.y = f.userData.happy ? Math.abs(Math.sin(f.userData.happy * 9)) * .5 : 0; for (let i = fed.length - 1; i >= 0; i--) { const q = fed[i]; q.t += dt * 1.7; const k = Math.min(1, q.t); q.m.position.set(lerp(-1.6, f.position.x + Math.sin(f.rotation.y) * 1.5, k), lerp(-.6, 1.9, k) + Math.sin(k * 3.14) * 1.4, lerp(3.4, 1 + Math.cos(f.rotation.y) * 1.5, k)); q.m.rotation.y = q.t * 6; if (k >= 1) { G.remove(q.m); fed.splice(i, 1); f.userData.happy = 1.05; Sound.play(q.got.up ? 'finish' : q.got.wish ? 'good' : 'coin'); Stage.burst(f.position.x, 2.4, 2, q.got.up ? 50 : q.got.wish ? 22 : 9, ['#ff5a7a', '#ff9ec4', '#ffffff', '#ffd21f']); } } } Stage.aim(0, 0, 0, -8, 9, 7);
-    const q = Math.max(1, app.clientHeight / app.clientWidth / 1.9), dx = Math.sin(t * .22) * .7; solo ? (f.rotation.y = Math.sin(t * .6) * .8 + .2, cam.position.set(dx, 3, 15 * q), cam.lookAt(0, -2.1 * q, 0)) : app.clientWidth / app.clientHeight < .9 && frame(dx) || (cam.position.set(dx, 3.5, 13.6 * q), cam.lookAt(0, -.75 * q, 0));
+    const q = Math.max(1, app.clientHeight / app.clientWidth / 1.9), dx = Math.sin(t * .22) * .7; solo ? (f.rotation.y = Math.sin(t * .6) * .8 + .2, cam.position.set(dx, 3, 15 * q), cam.lookAt(0, -2.1 * q, 0)) : app.clientWidth / app.clientHeight < .9 && frame(dx) || (cam.position.set(dx, 3.5, 13.6 * q), cam.lookAt(0, -.75 * q, 0)); if (cine && !solo) cine(dt, cam, f, t);
   };
-  Sound.music('home');
 }
 
 // ── 점수판 ──
@@ -55,6 +55,8 @@ const hud = {
   combo(n) { const c = $('combo'); c.className = n >= 5 ? 'on' : ''; if (n >= 5) { c.firstChild.textContent = n; c.style.animation = 'none'; void c.offsetWidth; c.style.animation = ''; } },
   fever(on) { if (on !== feverOn) { feverOn = on; $('fever').className = on ? 'on' : ''; } },
   boost(k, on, t = '부스터') { $('boost').firstChild.textContent = t; $('boost').className = 'on' + (on ? ' go' : ''); $('boost').lastChild.firstChild.style.width = clamp(k, 0, 1) * 100 + '%'; },
+  // 터보 버튼: 찬 만큼 색이 차오르고, 쓸 수 있으면 빛납니다.
+  turbo(k, on) { const n = document.querySelector('#pads .pT'); if (!n) return; n.firstChild.style.setProperty('--k', Math.round(clamp(k, 0, 1) * 100) + '%'); n.classList.toggle('ok', !on && k >= .3); n.classList.toggle('full', !on && k >= 1); n.classList.toggle('go', on); },
   pads(l) { drawPads(l || cur.pads); }, hotPad(i, on) { const n = $('pads').children[i]; n && n.classList.toggle('hot', !!on); },
   padText(i, t, c = '') { const n = $('pads').children[i]; if (n) { n.firstChild.className = c; n.querySelector('b').textContent = t; } },
   tension(v, pull, surge) { const n = $('tension'); n.className = v == null ? '' : surge ? 'on surge' : 'on'; if (v != null) { n.firstElementChild.querySelector('i').style.left = clamp(v, 0, 1) * 100 + '%'; n.lastElementChild.querySelector('i').style.width = pull * 100 + '%'; } },
@@ -77,11 +79,11 @@ function begin(id, { seed = Math.floor(Math.random() * 1e9), demo = false } = {}
     // 옷의 능력: 실수를 한 번 막아 줍니다.
     shield: () => { if (r.shield <= 0) return false; r.shield--; setTimeout(() => run === r && hud.say('옷이 막아 줬어요!', 'good'), 350); Sound.play('good'); return true; },
     trail: (X, Y, Z) => { const now = performance.now(); if (trail && now > trailAt && r.on && !r.paused) { trailAt = now + 70; Stage.burst(X, Y, Z, 1, [trail[Math.floor(Math.random() * trail.length)]], 1.6); } },
-    finish: (s, line, coins) => { if (demo) { r.over = true; return demoEnd(); } r.coins = coins; if (r.over) return; r.over = true; r.score = s; hud.score(s); Sound.play('finish'); cdTimer = setTimeout(() => done(r, line), 900); } });
-  r.game.update(.0001); Sound.music(id); show('play'); $('play').classList.toggle('demo', demo); if (demo) { $('count').className = ''; r.on = true; return startDemo(r); }
+    finish: (s, line, coins) => { if (demo) { r.over = true; return demoEnd(); } r.coins = coins; if (r.over) return; r.over = true; r.score = s; hud.score(s); Sound.soft(true); Sound.play('finish'); cdTimer = setTimeout(() => done(r, line), 900); } });
+  r.game.update(.0001); demo ? Sound.music(id, .7) : Sound.hush(); Sound.preload([id]); show('play'); $('play').classList.toggle('demo', demo); if (demo) { $('count').className = ''; r.on = true; return startDemo(r); }
   let n = 3; const c = $('count'); const step = () => {
     if (run !== r) return; c.className = n >= 0 ? 'on' : ''; if (n < 0) return;
-    c.replaceChildren(el('span', n || '시작!')); if (n) c.firstChild.append(el('small', cur.how)); else { c.firstChild.style.fontSize = '100px'; r.on = true; }
+    c.replaceChildren(el('span', n || '시작!')); if (n) c.firstChild.append(el('small', cur.how)); else { c.firstChild.style.fontSize = '100px'; r.on = true; Sound.music(id); }
     Sound.play(n ? 'count' : 'go'); n--; cdTimer = setTimeout(step, n < 0 ? 600 : 900);
   }; step();
 }
@@ -94,18 +96,18 @@ function done(r, line) {
   show('result');
 }
 function quit() { clearTimeout(cdTimer); $('count').className = ''; home(); }
-function home() { clearTimeout(cdTimer); homeScene(); cards(); show('home'); }
+function home() { clearTimeout(cdTimer); homeScene(); cards(); show('home'); Sound.music('home'); }
 // ── 시범 영상: 실제 게임을 자동으로 보여 주면서 배울 순간마다 멈춰 설명합니다 ──
 let demo = null;
 const mark = s => s.replace(/\[(.+?)\]/g, '<b>$1</b>');
 function startDemo(r) {
   r.pads = r.pads || cur.pads; const g = byId[r.id].demo, keys = Object.keys(g.caps); hud.hearts(3); Sound.lift(0);
-  const keys2 = byId[r.id].keys, hand = i => { const n = $('pads').children[keys2 ? 0 : i], h = $('hand'); if (!n || i < 0) { h.className = ''; return; } const a = n.firstChild.getBoundingClientRect(), b = app.getBoundingClientRect(); h.style.left = a.left - b.left + a.width / 2 + 'px'; h.style.top = a.top - b.top + a.height / 2 + 'px'; h.className = 'on ' + (keys2 && keys2[i].go || ''); };
-  const push = (i, down) => { const p = keys2 ? keys2[i] : r.pads[i], n = $('pads').children[keys2 ? 0 : i]; if (p) r.game.press(p.id, down); n && n.classList.toggle('dn', down); };
+  const hand = i => { const n = $('pads').children[i], h = $('hand'); if (!n || i < 0) { h.className = ''; return; } const a = n.firstChild.getBoundingClientRect(), b = app.getBoundingClientRect(); h.style.left = a.left - b.left + a.width / 2 + 'px'; h.style.top = a.top - b.top + a.height / 2 + 'px'; h.className = 'on'; };
+  const push = (i, down) => { const p = r.pads[i], n = $('pads').children[i]; if (p) r.game.press(p.id, down); n && n.classList.toggle('dn', down); };
   const cap = (k, i, then) => { if (seen.has(k) || !g.caps[k]) return false; seen.add(k); d.freeze = 2.3; d.then = then; $('dCap').innerHTML = `<small>${seen.size} / ${keys.length}</small>${mark(g.caps[k])}`; $('dCap').className = ''; void $('dCap').offsetWidth; $('dCap').className = 'on'; hand(i ?? -1); Sound.play('star'); return true; };
   const seen = new Set(), d = demo = { r, i: 0, t: 0, freeze: 0, up: 0, api: {
     seen: k => seen.has(k), cap: (k, i) => cap(k, i),
-    tap(i, k) { if (!(k && cap(k, i, () => d.api.tap(i)))) { hand(i); push(i, true); d.up = keys2 ? .4 : .14; d.pad = i; } },
+    tap(i, k) { if (!(k && cap(k, i, () => d.api.tap(i)))) { hand(i); push(i, true); d.up = cur.quad ? .3 : .14; d.pad = i; } },
     hold(i, on) { if (d.held !== on) { d.held = on; on ? hand(i) : hand(-1); push(i, on); } },
   }, end: 0 };
   d.step = dt => { // 멈춰 있는 동안은 false
@@ -117,7 +119,7 @@ function startDemo(r) {
   if (g.setup) g.setup(r.game);
 }
 function endDemo() { demo = null; $('hand').className = $('dCap').className = $('dEnd').className = ''; $('play').classList.remove('demo'); }
-function demoEnd() { if (!demo) return; const r = demo.r; r.paused = true; demo.done = true; $('hand').className = $('dCap').className = ''; $('dEnd').className = 'on'; store.set('seen5-' + r.id, 1); }
+function demoEnd() { if (!demo) return; const r = demo.r; r.paused = true; demo.done = true; $('hand').className = $('dCap').className = ''; $('dEnd').className = 'on'; Sound.soft(true); store.set('seen5-' + r.id, 1); }
 function watch(id) { begin(id, { seed: 7, demo: true }); }
 
 let tab = 'hat', feed = null;
@@ -136,9 +138,9 @@ function drawCloset() {
     $('cList').className = ''; $('cList').innerHTML = Closet.items.filter(i => i.slot === tab).map(i => { const has = Closet.has(i.id), w = Closet.isOn(i.id); return `<button data-wear="${i.id}" aria-pressed="${w}"${T === i ? ' class="try"' : has ? '' : ' class="shop"'}>${i.name}<em>${Closet.perkOf(i)}</em><small>${w ? '입는 중' : has ? '입기' : i.love > lv ? `친밀도 ${i.love}` : `${pic(i.kind)}${i.n}개`}</small></button>`; }).join('');
   }
 }
-function closet() { homeScene(true); drawCloset(); show('closet'); }
+function closet() { Sound.music('home'); homeScene(true); drawCloset(); show('closet'); }
 function ready(id) {
-  const g = cur = byId[id]; $('rImg').src = CONFIG.images[id]; $('rName').textContent = g.name; $('rHow').textContent = g.how;
+  Sound.preload([id]); const g = cur = byId[id]; $('rImg').src = CONFIG.images[id]; $('rName').textContent = g.name; $('rHow').textContent = g.how;
   $('rSteps').innerHTML = g.steps.map(s => `<li>${s.replace(/\[(.+?)\]/g, '<b>$1</b>')}</li>`).join('');
   $('rPick').hidden = !g.pick; people(); gear(g); const b = store.get('best4-' + id, 0); $('rBest').textContent = b ? `내 최고 기록 ${b.toLocaleString()}점` : ''; show('ready');
 }
@@ -153,27 +155,54 @@ function people() { $('rPeople').innerHTML = Object.entries(PEOPLE).map(([k, p])
 // ── 오프닝 만화: 옆으로 넘기는 다섯 장 ──
 const at = () => Math.round($('strip').scrollLeft / Math.max(1, $('strip').clientWidth));
 let page = -1;
-const turned = () => { const i = at(); if (i === page) return; page = i; $('cmNo').textContent = `${i + 1} / ${COMIC.length}`; [...$('dots').children].forEach((d, k) => d.classList.toggle('on', k === i)); $('cPrev').disabled = !i; $('cNext').textContent = i === COMIC.length - 1 ? '게임 시작!' : '다음'; };
-const flip = d => { const i = at() + d; if (i >= COMIC.length) return endComic(); $('strip').scrollTo({ left: Math.max(0, i) * $('strip').clientWidth, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); };
+const turned = () => { const i = at(); if (i === page) return; page = i; $('cmNo').textContent = `${i + 1} / ${COMIC.length}`; [...$('dots').children].forEach((d, k) => d.classList.toggle('on', k === i)); $('cPrev').disabled = !i; reveal(i); $('cNext').textContent = i === COMIC.length - 1 ? '게임 시작!' : '다음'; };
+const flip = d => { const i = at() + d; if (i >= COMIC.length) return wipe(endComic); $('strip').scrollTo({ left: Math.max(0, i) * $('strip').clientWidth, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); };
 function comic() {
   if (!$('strip').childElementCount) {
-    $('strip').innerHTML = COMIC.map((p, i) => `<article aria-label="${i + 1}쪽"><div class="page">${p.map(q => `<figure style="left:${q.at[0]}%;top:${q.at[1]}%;width:${q.at[2]}%;height:${q.at[3]}%"><img src="img/comic/${q.img}.jpg" alt="${q.alt}" draggable="false">${q.say.map(b => `<figcaption class="${b[0]}" style="left:${b[1]}%;top:${b[2]}%${b[4] ? `;width:${b[4]}%` : ''}">${b[3]}</figcaption>`).join('')}</figure>`).join('')}</div></article>`).join('');
+    $('strip').innerHTML = COMIC.map((p, i) => `<article aria-label="${i + 1}쪽"><div class="page">${p.map((q, k) => `<figure style="--i:${k};left:${q.at[0]}%;top:${q.at[1]}%;width:${q.at[2]}%;height:${q.at[3]}%"><img src="img/comic/${q.img}.jpg" alt="${q.alt}" draggable="false">${q.say.map(b => `<figcaption class="${b[0]}" style="left:${b[1]}%;top:${b[2]}%${b[4] ? `;width:${b[4]}%` : ''}">${b[3]}</figcaption>`).join('')}</figure>`).join('')}</div></article>`).join('');
     $('dots').innerHTML = COMIC.map(() => '<i></i>').join(''); $('strip').addEventListener('scroll', turned, { passive: true });
   }
-  show('comic'); $('strip').scrollLeft = 0; page = -1; turned(); Sound.music('home');
+  // 표지가 먼저 나오고, 잠시 뒤(또는 누르면) 첫 쪽이 열립니다.
+  show('comic'); $('strip').scrollLeft = 0; page = -1; $('strip').querySelectorAll('.go').forEach(a => a.classList.remove('go')); $('cover').className = 'on'; Sound.music('title'); clearTimeout(coverT); coverT = setTimeout(openCover, 3400);
 }
-function endComic() { store.set('comic', 1); home(); }
+let coverT = 0, panelT = [];
+function openCover() { if (screen !== 'comic' || $('cover').className !== 'on') return; clearTimeout(coverT); $('cover').className = 'off'; Sound.play('turn'); turned(); }
+// 칸이 하나씩 나타나며 칸마다 어울리는 소리가 납니다.
+function reveal(i) { panelT.forEach(clearTimeout); panelT = []; const a = $('strip').children[i]; if (!a || a.classList.contains('go')) return; a.classList.add('go'); COMIC[i].forEach((q, k) => panelT.push(setTimeout(() => screen === 'comic' && Sound.play(q.sfx || 'turn'), 250 + k * 800))); }
+function endComic() { panelT.forEach(clearTimeout); clearTimeout(coverT); store.set('comic2', 1); home(); }
+
+// ── 시작 화면: 하늘에서 내려와 포리를 비추고, 누르면 뒤로 물러나며 가족이 보입니다 ──
+let cine = null; const still = matchMedia('(prefers-reduced-motion:reduce)').matches, ease = k => (k = clamp(k, 0, 1), k * k * (3 - 2 * k));
+function title() {
+  let mode = 'wait', at = 0; const A = new T3.Vector3(), Q = new T3.Quaternion(), P = [[-4, 17, 34, -2, 13, 0], [.25, 1.55, 6.6, .12, 1.32, 0]];
+  cine = (dt, cam, f, t) => { // 앞의 계산이 끝난 카메라가 메인 화면의 자리입니다. 거기서 시작 화면의 자리로 옮깁니다.
+    if (mode !== 'wait') at += dt; const hp = A.copy(cam.position), hq = Q.copy(cam.quaternion), set = (p, w) => { cam.position.set(p[0] + w, p[1], p[2] * Math.max(1, app.clientHeight / app.clientWidth / 2.1)); cam.lookAt(p[3], p[4], p[5]); };
+    if (mode === 'out') { const k = ease(at / 1.8), p1 = at < .75 ? Math.sin(at / .75 * Math.PI) : 0; set(P[1], 0); cam.position.lerp(hp, k); cam.quaternion.slerp(hq, k); f.position.y = p1 * .95; f.rotation.y = lerp(.12, .5, k); f.userData.flap(p1); if (at > 1.8) { f.userData.flap(0); cine = null; } return; }
+    const k = still ? 1 : 1 - (1 - clamp(at / 2.8, 0, 1)) ** 3; set(P[1], Math.sin(t * .5) * .12); if (k < 1) { const p = cam.position.clone(), q = cam.quaternion.clone(); set(P[0], 0); cam.position.lerp(p, k); cam.quaternion.slerp(q, k); }
+    f.rotation.y = .12; f.position.y = Math.abs(Math.sin(t * 3.2)) * .1; f.userData.flap(Math.abs(Math.sin(t * 3.2)) * .22);
+  };
+  cine.go = () => { mode = 'in'; at = 0; }; cine.out = () => { mode = 'out'; at = 0; };
+  homeScene(); show('title');
+}
+function enter() { // 화면을 누른 순간: 짖는 소리와 음악이 함께 시작됩니다.
+  if (screen !== 'title' || $('title').classList.contains('bye') || !$('title').classList.contains('in')) return; const first = !store.get('comic2', 0); $('title').classList.add('bye'); if (cine) cine.out(); Sound.play('start'); setTimeout(() => Sound.play('bark'), 120); Sound.music(first ? 'title' : 'home');
+  setTimeout(() => { if (screen !== 'title') return; if (first) return wipe(comic); show('home'); $('home').classList.add('fresh'); setTimeout(() => $('home').classList.remove('fresh'), 1600); }, first ? 1700 : 550);
+}
+// 화면 바꾸기: 색띠가 지나가는 사이에 다음 화면으로 넘어갑니다.
+let wiping = false;
+function wipe(fn) { if (wiping) return; if (still) return fn(); wiping = true; const w = $('wipe'); w.className = 'in'; Sound.play('turn'); setTimeout(() => { fn(); w.className = 'out'; setTimeout(() => { w.className = ''; wiping = false; }, 420); }, 380); }
 
 // ── 누르기 ──
 const acts = {
-  closet, sound() { Sound.toggle(); paintSound(); }, home() { Closet.untry(); home(); }, comic, endComic, prevPage: () => flip(-1), nextPage: () => flip(1), start: () => store.get('seen5-' + cur.id, 0) ? begin(cur.id) : watch(cur.id), watch: () => watch(cur.id), skip() { const id = cur.id; store.set('seen5-' + id, 1); begin(id); }, full() { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); }, async install() { if (askInstall) { askInstall.prompt(); await askInstall.userChoice.catch(() => {}); askInstall = null; $('install').hidden = true; } else $('install').textContent = '아래쪽 공유 버튼 → ‘홈 화면에 추가’를 누르세요'; }, shuffle() { Closet.shuffle(); closet(); Sound.play('good'); }, strip() { Closet.strip(); closet(); },
+  enter, openCover, closet, sound() { Sound.toggle(); paintSound(); }, home() { Closet.untry(); home(); }, comic, endComic, prevPage: () => flip(-1), nextPage: () => flip(1), start: () => store.get('seen5-' + cur.id, 0) ? begin(cur.id) : watch(cur.id), watch: () => watch(cur.id), skip() { const id = cur.id; store.set('seen5-' + id, 1); begin(id); }, full() { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); }, async install() { if (askInstall) { askInstall.prompt(); await askInstall.userChoice.catch(() => {}); askInstall = null; $('install').hidden = true; } else $('install').textContent = '아래쪽 공유 버튼 → ‘홈 화면에 추가’를 누르세요'; }, shuffle() { Closet.shuffle(); closet(); Sound.play('good'); }, strip() { Closet.strip(); closet(); },
   quit() { if (!run) return; run.paused = true; Sound.hold(true); $('ask').className = 'on'; }, resume() { if (run) run.paused = false; Sound.hold(false); $('ask').className = ''; }, stop: quit,
   again() { begin(run.id); },
 };
+const WIPE = { start: ['ready'], again: ['result'], skip: ['play'], watch: ['ready', 'play'], stop: ['play'], home: ['play', 'result'], endComic: ['comic'], comic: ['home'] };
 const paintSound = () => document.querySelectorAll('[data-act=sound]').forEach(b => { b.innerHTML = SVG.sound(Sound.on); b.setAttribute('aria-pressed', Sound.on); });
 app.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; Sound.play('tap'); const d = b.dataset;
-  if (d.act) acts[d.act](b); else if (d.game) ready(d.game);
+  if (d.act) WIPE[d.act] && WIPE[d.act].includes(screen) ? wipe(() => acts[d.act](b)) : acts[d.act](b); else if (d.game) ready(d.game);
   else if (d.gear) { if (Gear.buy(d.gear)) Sound.play('good'); gear(cur); }
   else if (d.tab) { if (Closet.trying) { Closet.untry(); homeScene(true); } tab = d.tab; drawCloset(); $('cList').scrollTop = 0; }
   else if (d.wear) { const y = $('cList').scrollTop; Closet.tap(d.wear); homeScene(true); drawCloset(); $('cList').scrollTop = y; const c = $('cList').querySelector('.try'); c && c.scrollIntoView({ block: 'nearest' }); }
@@ -182,34 +211,24 @@ app.addEventListener('click', e => {
   else if (d.who) { who = d.who; store.set('who', who); people(); }
 });
 const press = (d, down) => { if (run && !run.demo && run.on && !run.paused && !run.over) run.game.press(d, down); };
-const KEY = { ArrowLeft: '←', ArrowRight: '→', ArrowUp: '↑', ' ': '스페이스' }, ALT = { a: 'ArrowLeft', d: 'ArrowRight', w: 'ArrowUp', ㅁ: 'ArrowLeft', ㅇ: 'ArrowRight', ㅈ: 'ArrowUp' };
-const padFor = k => { k = ALT[k.toLowerCase()] || k; const l = [...(run && run.pads || []), ...(cur.keys || []), ...cur.pads]; return l.find(p => p.key === k) || (k === ' ' && l.find(p => p.sun)) || (k === ' ' && l[0]); };
+const KEY = { ArrowLeft: '←', ArrowRight: '→', ArrowUp: '↑', ArrowDown: '↓', ' ': '스페이스' }, ALT = { a: 'ArrowLeft', d: 'ArrowRight', w: 'ArrowUp', s: 'ArrowDown', ㄴ: 'ArrowDown', ㅁ: 'ArrowLeft', ㅇ: 'ArrowRight', ㅈ: 'ArrowUp' };
+const padFor = k => { k = ALT[k.toLowerCase()] || k; const l = [...(run && run.pads || []), ...cur.pads]; return l.find(p => p.key === k) || (k === ' ' && l.find(p => p.sun)) || (k === ' ' && l[0]); };
 const ROT = { up: 0, right: 90, down: 180, left: 270 };
 function drawPads(l) {
   if (run) run.pads = l;
   $('pads').replaceChildren(...l.map(p => {
-    const n = el('div'), s = el('span'); if (p.swipe) return swipePad(p, n, s); s.innerHTML = !p.icon ? '' : p.icon in ROT ? SVG.arrow(ROT[p.icon]) : p.icon === 'turn' ? SVG.turn : `<img src="${icons[p.icon]}" alt="">`; if (p.label) s.append(el('b', p.label)); if (p.sun) s.className = 'sunny'; if (p.color) { s.style.background = p.color; s.style.color = '#fff'; } if (p.key) s.append(el('kbd', p.sun && p.key !== ' ' ? KEY[p.key] + ' · 스페이스' : KEY[p.key])); n.append(s);
+    const n = el('div'), s = el('span'); if (p.cls) n.className = p.cls; s.innerHTML = !p.icon ? '' : p.icon in ROT ? SVG.arrow(ROT[p.icon]) : SVG[p.icon] ? SVG[p.icon] : `<img src="${icons[p.icon]}" alt="">`; if (p.label) s.append(el('b', p.label)); if (p.sun) s.className = 'sunny'; if (p.color) { s.style.background = p.color; s.style.color = '#fff'; } if (p.key) s.append(el('kbd', p.sun && p.key !== ' ' ? KEY[p.key] + ' · 스페이스' : KEY[p.key])); n.append(s);
     n.addEventListener('pointerdown', e => { e.preventDefault(); try { n.setPointerCapture(e.pointerId); } catch {} n.classList.add('dn'); press(p.id, true); });
     for (const t of ['pointerup', 'pointercancel']) n.addEventListener(t, () => { n.classList.remove('dn'); press(p.id, false); });
     n.addEventListener('contextmenu', e => e.preventDefault()); return n;
-  })); $('pads').className = 'n' + l.length + (cur.hand ? ' hand' : ''); $('play').classList.toggle('oneHand', !!cur.hand);
-}
-// 한 손 조작: 화면 어디서든 옆으로 밀면 길을 바꾸고, 톡 누르면 뜁니다. 동그라미의 자리가 지금 달리는 길(왼쪽·가운데·오른쪽)입니다.
-function swipePad(p, n, s) {
-  s.className = 'swipe'; s.innerHTML = `<u></u><u></u><u></u><i>${SVG.arrow(270)}${SVG.arrow(90)}</i>`; const tip = el('em', p.label); s.append(tip); n.append(s); const knob = s.querySelector('i'); let g = null, lane = 1, used = 0;
-  const jump = () => { if (g && !g.n && !g.j) { g.j = 1; press('jump', true); } }, slide = x => { knob.style.transform = `translateX(calc(${lane - 1} * var(--gap) + ${x}px))`; }; hud.lane = l => { if (l !== lane && ++used > 2) tip.className = 'off'; lane = l; slide(0); }; slide(0);
-  const move = e => { if (!g || e.pointerId !== g.id) return; const dx = e.clientX - g.x; if (Math.abs(dx) > (g.n ? 54 : 22)) { press(Math.sign(dx), true); g.x = e.clientX; g.n++; clearTimeout(g.t); } slide(clamp(e.clientX - g.x, -22, 22)); };
-  n.addEventListener('pointerdown', e => { e.preventDefault(); if (g) return; try { n.setPointerCapture(e.pointerId); } catch {} g = { id: e.pointerId, x: e.clientX, n: 0, j: 0 }; n.classList.add('dn'); if (!s.contains(e.target)) g.t = setTimeout(jump, 90); });
-  n.addEventListener('pointermove', move);
-  for (const t of ['pointerup', 'pointercancel']) n.addEventListener(t, e => { if (!g || e.pointerId !== g.id) return; if (t === 'pointerup') { move(e); jump(); } clearTimeout(g.t); g = null; n.classList.remove('dn'); slide(0); });
-  n.addEventListener('contextmenu', e => e.preventDefault()); return n;
+  })); $('pads').className = 'n' + l.length + (cur.hand ? ' hand' : cur.quad ? ' quad' : ''); $('play').classList.toggle('oneHand', !!(cur.hand || cur.quad));
 }
 addEventListener('keydown', e => { if (screen !== 'play' || $('ask').className || e.repeat || !cur) return; const p = padFor(e.key); if (p) { e.preventDefault(); if (e.target.blur) e.target.blur(); press(p.id, true); keyPad(p, true); } });
 // 버튼 말고 자판으로도: 엔터는 노란 버튼, Esc는 뒤로
 addEventListener('keydown', e => {
   if (e.repeat || e.isComposing || e.target.tagName === 'INPUT') return; const vis = q => [...document.querySelectorAll(q)].find(b => b.offsetParent && !b.disabled);
-  if (e.key === 'Escape') { const b = $('ask').className ? vis('#ask [data-act=resume]') : screen === 'play' ? run && run.demo ? vis('#dEnd [data-act=home]') || vis('[data-act=skip]') : vis('[data-act=quit]') : screen === 'comic' ? vis('[data-act=endComic]') : screen !== 'home' && vis('.screen.on [data-act=home]'); if (b) b.click(); }
-  if (e.key === 'Enter' && e.target.tagName !== 'BUTTON' && screen !== 'home') { const b = screen === 'play' ? $('ask').className ? vis('#ask .sun') : vis('#dEnd .sun') : vis('.screen.on .big.sun'); if (b) { e.preventDefault(); b.click(); } }
+  if (e.key === 'Escape') { const b = $('ask').className ? vis('#ask [data-act=resume]') : screen === 'play' ? run && run.demo ? vis('#dEnd [data-act=home]') || vis('[data-act=skip]') : vis('[data-act=quit]') : screen === 'comic' ? vis('[data-act=endComic]') : screen !== 'home' && screen !== 'title' && vis('.screen.on [data-act=home]'); if (b) b.click(); }
+  if (e.key === 'Enter' && e.target.tagName !== 'BUTTON' && screen !== 'home' && screen !== 'title') { const b = screen === 'play' ? $('ask').className ? vis('#ask .sun') : vis('#dEnd .sun') : vis('.screen.on .big.sun'); if (b) { e.preventDefault(); b.click(); } }
   if (screen === 'comic' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); flip(e.key === 'ArrowLeft' ? -1 : 1); }
 });
 const keyPad = (p, on) => { const i = (run.pads || []).indexOf(p), n = $('pads').children[i]; n && n.classList.toggle('dn', on); };
@@ -230,13 +249,15 @@ if (own && isSecureContext && 'serviceWorker' in navigator) navigator.serviceWor
 Stage.init($('view'));
 if (!Stage.ok) $('nogl').style.display = 'flex';
 else {
-  const ro = new ResizeObserver(() => Stage.size(app.clientWidth, app.clientHeight)); ro.observe(app); Stage.size(app.clientWidth, app.clientHeight); homeScene();
-  if (!store.get('comic', 0)) comic();
+  const ro = new ResizeObserver(() => Stage.size(app.clientWidth, app.clientHeight)); ro.observe(app); Stage.size(app.clientWidth, app.clientHeight); title(); Sound.preload(['tap', 'start', 'bark', 'turn', store.get('comic2', 0) ? 'home' : 'title']);
+  // 제작자 화면: 글꼴과 첫 그림이 준비될 때까지(적어도 1.7초) 보여 줍니다.
+  const wait = n => new Promise(y => setTimeout(y, n)), begun = () => { if ($('title').classList.contains('in')) return; $('boot').className = 'off'; setTimeout(() => $('boot').remove(), 700); cine && cine.go(); $('title').classList.add('in'); };
+  Promise.all([wait(1700), Promise.race([document.fonts ? document.fonts.load("40px 'Black Han Sans'", '포리의 하루').catch(() => {}) : 0, wait(4000)])]).then(begun);
   document.fonts && document.fonts.load("40px 'Black Han Sans'", '출발도착').catch(() => {});
   let last = performance.now();
   const step = dt => { if (Stage.stop > 0) { Stage.stop -= dt; dt *= .06; } Stage.fx(run && (run.paused || demo && demo.freeze > 0) ? 0 : dt); if (screen !== 'result' && run && run.game) { if (run.on && !run.paused && !run.over && (!run.demo || demo && demo.r === run && demo.step(dt))) run.game.update(dt); } else if (tick) tick(dt); };
   const loop = now => { requestAnimationFrame(loop); if (window.HOLD) return; const ms = now - last; last = now; step(Math.min(ms / 1000, .05)); if (screen !== 'ready' && screen !== 'result' || ms > 0 && Math.random() < .1) Stage.render(); if (screen === 'play') Stage.watch(ms); };
   requestAnimationFrame(loop);
-  window.DEV = { step, get run() { return run; }, get demo() { return demo; }, begin, watch, closet, comic, hud };
+  window.DEV = { skip() { begun(); cine = null; store.get('comic2', 0) ? home() : comic(); }, get cine() { return cine; }, step, get run() { return run; }, get demo() { return demo; }, begin, watch, closet, comic, hud };
 }
 }
