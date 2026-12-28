@@ -1,6 +1,6 @@
-// 한 번 연 뒤에는 빨리 열리고, 인터넷이 끊겨도 혼자 하기를 할 수 있게 합니다.
+// 한 번 연 뒤에는 빨리 열리고, 인터넷이 끊겨도 할 수 있게 합니다.
 // 화면과 코드는 늘 새것을 먼저 받고, 못 받을 때만 저장해 둔 것을 씁니다. 큰 파일(소리, 라이브러리)은 저장해 둔 것을 먼저 씁니다.
-const NAME = 'fori-v9', BIG = /\/(lib|sound)\//;
+const NAME = 'fori-v10', BIG = /\/(lib|sound|img\/comic)\//;
 self.addEventListener('install', e => { self.skipWaiting(); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(l => Promise.all(l.filter(k => k.startsWith('fori-') && k !== NAME).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

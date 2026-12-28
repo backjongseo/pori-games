@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>포리네 미니 게임</title>
-<meta name="claude:search" content="쉽고 신나는 웹 액션 미니 게임 모음. 강아지 포리와 함께 하늘 계단 오르기, 산책 모험, 자동차 점프 액션, 섬 낚시를 밝은 미니어처 화면에서 한 판 1~2분씩 즐긴다. 혼자 하거나 방 번호로 모여 점수를 겨룬다. Miniature-style casual mini games: stair climber, dog platform runner with boss, car-jumping action racer, relaxing fishing with tension reeling.">
+<meta name="claude:search" content="쉽고 신나는 웹 액션 미니 게임 모음. 강아지 포리와 함께 하늘 계단 오르기, 산책 모험, 자동차 점프 액션, 섬 낚시를 밝은 미니어처 화면에서 한 판 1~2분씩 즐긴다. Miniature-style casual mini games: stair climber, dog platform runner with boss, car-jumping action racer, relaxing fishing with tension reeling.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#5cc6ff">
 <meta name="description" content="강아지 포리와 함께하는 쉽고 신나는 미니 게임 네 가지. 설치도 가입도 없이 휴대폰과 컴퓨터에서 바로 즐겨요.">
@@ -22,9 +22,16 @@
     <header><h1>포리네<br><em>미니 게임</em></h1><div id="tools"><button class="round" id="full" data-act="full" aria-label="전체 화면" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg></button><button class="round" data-act="sound" aria-label="소리 켜고 끄기"></button></div></header>
     <div class="shelf">
       <nav id="cards"></nav>
-      <div class="two"><button class="big sun" data-act="multi">같이 하기</button><button class="big plain" data-act="closet">포리 옷장</button></div>
+      <div class="two"><button class="big sun" data-act="closet">포리 옷장</button><button class="big plain" data-act="comic">오프닝 만화</button></div>
       <div class="foot"><p id="maker">게임 제작자: JS.Back</p><button id="install" data-act="install" hidden>홈 화면에 추가</button></div>
     </div>
+  </section>
+
+  <section id="comic" class="screen" aria-label="오프닝 만화">
+    <div class="cBar"><h2>천방지축 포리의 하루</h2><button data-act="endComic">건너뛰기</button></div>
+    <div id="strip" tabindex="0"></div>
+    <div id="dots" aria-hidden="true"></div>
+    <div class="cNav"><button class="big plain" id="cPrev" data-act="prevPage">이전</button><b id="cmNo" role="status"></b><button class="big sun" id="cNext" data-act="nextPage">다음</button></div>
   </section>
 
   <section id="closet" class="screen">
@@ -44,36 +51,12 @@
     </div>
   </section>
 
-  <section id="multi" class="screen sheet">
-    <div class="paper">
-      <h2>같이 하기</h2>
-      <label for="nick">내 이름</label><input id="nick" maxlength="8" autocomplete="off">
-      <button class="big sun" data-act="host">방 만들기</button>
-      <h3>방 번호로 들어가기</h3>
-      <output id="code" aria-label="입력한 방 번호"></output>
-      <div id="pad"></div>
-      <p id="mMsg" role="status"></p>
-      <button class="big plain" data-act="home">처음으로</button>
-    </div>
-  </section>
-
-  <section id="lobby" class="screen sheet">
-    <div class="paper">
-      <h2>방 번호 <b id="lCode"></b></h2>
-      <div id="lInvite"><div id="qr"></div><p>카메라로 비추거나, 게임에서 방 번호를 누르면 들어옵니다.</p><button class="big plain" data-act="copy">초대 주소 복사</button></div>
-      <h3>모인 사람 <span id="lCount"></span></h3><ul id="lList"></ul>
-      <div id="lPick"><h3>내 캐릭터</h3><div class="people" id="lPeople"></div></div>
-      <div id="lHost"><h3>게임을 고르면 다 같이 시작해요</h3><div id="lGames"></div></div>
-      <p id="lWait" class="lead">방장이 게임을 고르면 시작합니다.</p>
-      <button class="big plain" data-act="leave">방 나가기</button>
-    </div>
-  </section>
-
   <section id="play" class="screen">
     <div id="hud"><button class="round" data-act="quit" aria-label="그만하기"></button><div id="score"><small>점수</small><b>0</b></div><div id="side"><div id="hearts"></div><button class="round" data-act="sound" aria-label="소리 켜고 끄기"></button></div>
-      <div id="bar"><small id="barName"></small><span><i></i></span></div><div id="boost"><small>부스터</small><span><i></i></span></div><div id="level"></div><ol id="board"></ol></div>
+      <div id="bar"><small id="barName"></small><span><i></i></span></div><div id="boost"><small>부스터</small><span><i></i></span></div><div id="level"></div></div>
     <div id="pops"></div><div id="say" role="status"></div><div id="meter"><i></i></div>
     <div id="tension"><div class="rope">줄의 힘<span><i></i></span></div><div>끌어온 거리<span><i></i></span></div></div>
+    <div id="cast"><p><span>가까이<small>작고 쉬워요</small></span><span>중간<small>적당해요</small></span><span>멀리<small>크고 힘세요</small></span></p><div><i></i></div></div>
     <div id="net"><b></b><i></i></div>
     <div id="card" role="status"><em></em><b></b><strong></strong><small></small></div>
     <div id="fever"></div><div id="combo"><b></b><small>연속</small></div>
@@ -87,10 +70,9 @@
 
   <section id="result" class="screen sheet">
     <div class="paper">
-      <p id="oGame"></p><h2 id="oScore"></h2><div id="oStars"></div><p id="oNext"></p><p id="oBest"></p><p id="oLine" class="lead"></p>
-      <ol id="oRank"></ol><p id="oWait"></p><p id="oSnack"></p>
+      <p id="oGame"></p><h2 id="oScore"></h2><p id="oNext"></p><p id="oBest"></p><p id="oLine" class="lead"></p>
+      <p id="oSnack"></p>
       <button class="big sun" data-act="again">한 판 더</button>
-      <button class="big plain" data-act="toLobby">방으로 돌아가기</button>
       <button class="big plain" data-act="home">다른 게임 고르기</button>
     </div>
   </section>
@@ -98,8 +80,6 @@
   <p id="nogl">이 기기에서는 3D 화면을 열 수 없습니다. 크롬이나 사파리 최신 버전으로 열어 주세요.</p>
 </main>
 <script src="lib/three.min.js"></script>
-<script src="lib/peerjs.min.js"></script>
-<script src="lib/qrcode.js"></script>
 <script src="js/config.js"></script>
 <script src="js/sound.js"></script>
 <script src="js/engine.js"></script>
@@ -110,7 +90,7 @@
 <script src="js/games/walk.js"></script>
 <script src="js/games/bridge.js"></script>
 <script src="js/games/fish.js"></script>
-<script src="js/net.js"></script>
+<script src="js/comic.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

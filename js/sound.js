@@ -18,9 +18,10 @@ const Sound = (() => {
     count: () => tone(440, now(0), .18, 'triangle', .22), go: () => run([660, 880], .12, .3, .22), jump: () => tone(300, now(0), .2, 'sine', .15, 640),
     star: () => run([988, 1319], .06, .14, .13), good: () => run([523, 659, 784], .08, .22), bad: () => tone(240, now(0), .32, 'sawtooth', .1, 110), level: () => run([523, 659, 784, 1047], .09, .28, .19),
     bite: () => run([784, 784], .12, .1), reel: () => tone(210, now(0), .05, 'square', .06), splash: () => { tone(700, now(0), .22, 'sine', .13, 180); hiss(now(0), .25, .12); },
-    boost: () => tone(180, now(0), .7, 'sawtooth', .09, 900), stomp: k => { tone(260 * 2 ** (Math.min(k, 10) / 12), now(0), .16, 'square', .1, 620 * 2 ** (Math.min(k, 10) / 12)); hiss(now(0), .06, .12); }, coin: () => { tone(1175, now(0), .06, 'square', .05); tone(1568, now(.06), .16, 'square', .05); }, bark: () => { tone(420, now(0), .1, 'sawtooth', .14, 190); tone(460, now(.15), .12, 'sawtooth', .14, 200); }, warn: () => run([880, 880], .16, .1, .16), zap: () => { tone(1200, now(0), .3, 'sawtooth', .1, 90); hiss(now(0), .3, .22); }, smash: () => { tone(150, now(0), .2, 'square', .13, 50); hiss(now(0), .18, .2); }, finish: () => run([523, 659, 784, 1047, 784, 1047], .12, .32),
+    boost: () => tone(180, now(0), .7, 'sawtooth', .09, 900), stomp: k => { tone(260 * 2 ** (Math.min(k, 10) / 12), now(0), .16, 'square', .1, 620 * 2 ** (Math.min(k, 10) / 12)); hiss(now(0), .06, .12); }, coin: () => { tone(1175, now(0), .06, 'square', .05); tone(1568, now(.06), .16, 'square', .05); }, bark: () => { tone(420, now(0), .1, 'sawtooth', .14, 190); tone(460, now(.15), .12, 'sawtooth', .14, 200); },
+    hop: () => tone(420, now(0), .16, 'sine', .16, 980), hop2: () => { tone(620, now(0), .14, 'sine', .16, 1500); run([1568, 2093], .07, .14, .08); }, warn: () => run([880, 880], .16, .1, .16), zap: () => { tone(1200, now(0), .3, 'sawtooth', .1, 90); hiss(now(0), .3, .22); }, smash: () => { tone(150, now(0), .2, 'square', .13, 50); hiss(now(0), .18, .2); }, finish: () => run([523, 659, 784, 1047, 784, 1047], .12, .32),
   };
-  const LOUD = { tap: .3, count: .5, jump: .32, coin: .3, star: .4, warn: .5 };
+  const LOUD = { tap: .3, count: .5, jump: .32, coin: .3, star: .4, warn: .5, bark: .95, hop: .5, hop2: .5 };
   // 파일이 없을 때 쓰는 간단한 음악. 숫자는 음 높이(반음), 점은 쉼표. 한 칸은 반 박자, 마디마다 여덟 칸.
   const T = (bpm, key, chords, mel, drum = 1) => ({ bpm, key, chords, drum, mel: mel.trim().split(/\s+/).map(x => x === '.' ? null : +x) });
   const M = [0, 4, 7], m = [0, 3, 7], D = [0, 4, 7, 10];

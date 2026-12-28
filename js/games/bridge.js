@@ -5,12 +5,13 @@ const DRIVE = [
   { name: '대왕 물고기', kind: 'bridge', mood: 'dusk', v: 16, sec: 0 }, { name: '거대 자동차', kind: 'city', mood: 'night', v: 21, sec: 14 }, { name: '무지개 하늘길', kind: 'sky', mood: 'night', v: 17, sec: 23 },
 ];
 const GameBridge = {
-  id: 'bridge', name: '건너건너 소양강다리', place: '뛰고 밟고 피하는 여섯 단계', medals: [6000, 18000, 36000],
+  id: 'bridge', name: '건너건너 소양강다리', place: '뛰고 밟고 피하는 여섯 단계', hand: true, goals: [6000, 18000, 36000],
   how: '뛰고 밟으며 달리세요',
-  steps: ['왼쪽, 오른쪽 버튼으로 길을 바꾸세요.', '[점프]로 구멍을 건너고, 앞차 지붕을 [밟으면] 통통 튀며 점수가 쌓여요.', '단계마다 길이 바뀝니다. 대왕 물고기도 물리쳐 보세요!'],
-  pads: [{ id: -1, label: '', icon: 'left', key: 'ArrowLeft' }, { id: 'jump', label: '점프', icon: 'up', key: 'ArrowUp', sun: 1 }, { id: 1, label: '', icon: 'right', key: 'ArrowRight' }],
+  steps: ['아래 버튼을 [왼쪽, 오른쪽으로 밀면] 길을 바꿔요. 화면 어디를 밀어도 됩니다.', '화면을 [톡 누르면] 점프! 구멍을 건너고, 앞차 지붕을 [밟으면] 통통 튀며 점수가 쌓여요.', '단계마다 길이 바뀝니다. 대왕 물고기도 물리쳐 보세요!'],
+  pads: [{ id: 'swipe', swipe: 1, label: '밀어서 이동', sub: '톡 누르면 점프' }],
+  keys: [{ id: -1, key: 'ArrowLeft', go: 'l' }, { id: 'jump', key: 'ArrowUp', sun: 1 }, { id: 1, key: 'ArrowRight', go: 'r' }], // 자판과 시범에서 쓰는 동작
   demo: {
-    caps: { side: '왼쪽, 오른쪽으로 [길을 바꿔요]', jump: '구멍이나 차 앞에서 [점프]', stomp: '차 지붕을 [밟으면] 통통 튀어요!' },
+    caps: { side: '옆으로 [쓱 밀면] 길을 바꿔요', jump: '화면을 [톡 누르면] 점프!', stomp: '차 지붕을 [밟으면] 통통 튀어요!' },
     bot(g, s, i, d) {
       const HIT = { car: 1, bus: 1, truck: 1, barrel: 1, wall: 1, duck: 1, orb: 1 }; if (s.y > .3) { if (s.chain > 0) d.cap('stomp'); return; }
       const danger = l => { let r = 0; for (let q = 0; q < 6; q++) if (g.cellAt(Math.floor((s.d + 1 + q * 2.6) / g.CL), l) === 1) r += 8 - q; for (const o of g.obs) { const z = o.s - s.d; if (HIT[o.k] && !o.fly && !o.flat && o.l === l && z > -2.5 && z < 15) r += o.k === 'car' ? 2 : 6; if (o.k === 'gift' && o.l === l && z > 0 && z < 30) r -= 4; } return r; };
@@ -22,6 +23,7 @@ const GameBridge = {
   create(x) {
     const { scene, rng, hud } = x, cam = Stage.camera, LX = [-2.15, 0, 2.15], CL = 4, SEG = 36;
     const st = { d: 0, v: 12, lane: 1, x: 0, y: 0, vy: 0, hearts: 3, score: 0, stage: 0, lap: 0, total: 0, boost: 0, on: 0, mag: 0, big: 0, coins: 0, chain: 0, best: 0, stun: 0, safe: 0, bub: 0, over: 0, t: 0, sq: 1, sv: 0, buf: 0, coy: 0, tilt: 0, kos: 0 };
+    if (!x.demo) st.on = 1.7; // 출발하자마자 로켓으로 튀어 나갑니다.
     Stage.focus = .5; Stage.blur = .28; Stage.sunAt(-.4, .5, -1); hud.hearts(3); hud.boost(0);
     const ridges = [Stage.ridge({ z: -150, y: -6, h: 16, k: .4, seed: 4, w: 320, peak: [-16, 17, 17] }), Stage.ridge({ z: -128, y: -6, h: 8, k: .75, seed: 8, w: 300 })];
     const pick = a => a[Math.floor(rng() * a.length)], other = l => pick([0, 1, 2].filter(q => q !== l));
@@ -126,7 +128,7 @@ const GameBridge = {
         }
       },
     ];
-    const extend = () => { const n = segs.length, D = DRIVE[n % 6], lap = Math.floor(n / 6), a = n ? segs[n - 1].b : 0, v = D.v + lap * 3, L = n % 6 === 3 ? 1e6 : Math.ceil(v * D.sec / CL) * CL; const g = { n, a, b: a + L, D, lap, v }; segs.push(g); if (n) { const m = gatePro.clone(); m.scale.set(1.55, 1.75, 1.4); m.visible = false; scene.add(m); obs.push({ k: 'gate', x: 0, y: 0, s: a, v: 0, m, n }); } gens[n % 6](a, L, lap); };
+    const extend = () => { const n = segs.length, D = DRIVE[n % 6], lap = Math.floor(n / 6), a = n ? segs[n - 1].b : 0, v = D.v + lap * 3, L = n % 6 === 3 ? 1e6 : Math.ceil(v * D.sec * 1.2 / CL) * CL; const g = { n, a, b: a + L, D, lap, v }; segs.push(g); if (n) { const m = gatePro.clone(); m.scale.set(1.55, 1.75, 1.4); m.visible = false; scene.add(m); obs.push({ k: 'gate', x: 0, y: 0, s: a, v: 0, m, n }); } gens[n % 6](a, L, lap); };
     const gatePro = (() => { const t = new Toy(); for (const X of [-2.75, 2.75]) t.box(.5, 4.2, .5, .12, '#ffffff', X, 2.1, 0).ball(.4, '#ffd21f', X, 4.5, 0); for (let i = 0; i < 10; i++) for (let j = 0; j < 2; j++) t.box(.55, .5, .3, .03, (i + j) % 2 ? '#17224d' : '#ffffff', i * .55 - 2.48, 3.6 + j * .5, 0); return t.mesh(); })();
     extend();
 
@@ -135,6 +137,9 @@ const GameBridge = {
     const boss = bossT.mesh(); boss.visible = false; scene.add(boss); let B = null, shot = null; const shotM = P.ammo.clone(); shotM.visible = false; shotM.rotation.x = -Math.PI / 2; scene.add(shotM);
     const warnL = [0, 1, 2].map(i => { const m = new T3.Mesh(warnG, warnM); m.rotation.x = -Math.PI / 2; m.position.set(LX[i], .06, -5); m.visible = false; scene.add(m); return m; });
     const wp = []; for (let i = 0; i < 120; i++) wp.push((i * 37 % 44) - 22, (i * 53 % 20) - 3, -(i * 71 % 60) + 6); const wg = new T3.BufferGeometry(); wg.setAttribute('position', new T3.Float32BufferAttribute(wp, 3)); Made.push(wg); const air = new T3.Points(wg, new T3.PointsMaterial({ color: 0xffffff, size: .24, transparent: true, opacity: 0 })); air.frustumCulled = false; scene.add(air);
+
+    // 휙휙 지나가는 바람 줄기
+    const SN = 34, streak = new T3.InstancedMesh(roundBox(.05, .05, 4.5, .02), new T3.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false }), SN), sd = []; for (let i = 0; i < SN; i++) sd.push({ x: (i % 2 ? 1 : -1) * (3.4 + (i * 37 % 50) / 9), y: .5 + (i * 53 % 60) / 11, z: -(i * 29 % 78) }); streak.frustumCulled = false; scene.add(streak);
 
     // ── 점수와 부딪힘 ──
     const gain = (n, t, X = st.x, y = 2.4, c) => { st.score += Math.round(n); hud.score(st.score); if (t) hud.pop(t, X, y, 0, c); };
@@ -147,7 +152,7 @@ const GameBridge = {
     const jump = p => { st.vy = p; st.coy = 0; st.buf = 0; st.sq = 1.35; Sound.play('jump'); };
 
     const enter = g => {
-      st.stage = g.n; st.lap = g.lap; Sound.lift(g.n % 6 === 3 ? -2 : (g.n % 6) + g.lap, 1 + g.lap * .08 + (g.n % 6 === 3 ? .06 : 0)); hud.say(g.n % 6 === 0 && g.lap ? `${g.lap + 1}바퀴째! 더 빠르게` : g.D.name, 'good'); hud.level(`${g.n + 1}단계`); hud.label('길'); st.big = 0;
+      st.stage = g.n; st.lap = g.lap; Sound.lift(g.n % 6 === 3 ? -2 : (g.n % 6) + g.lap, 1.07 + g.lap * .08 + (g.n % 6 === 3 ? .06 : 0)); hud.say(g.n % 6 === 0 && g.lap ? `${g.lap + 1}바퀴째! 더 빠르게` : g.D.name, 'good'); hud.level(`${g.n + 1}단계`); hud.label('길'); st.big = 0;
       if (g.n) { gain(500 + g.n * 100, `통과 +${500 + g.n * 100}`, 0, 3.4, 'top'); Sound.play('level'); Stage.burst(0, 3, -2, 60, undefined, 9); if (g.n % 6 === 0) { gain(3000, '한 바퀴 완주 +3000', 0, 4.6, 'top'); Sound.play('finish'); st.fw = 3; } if (st.hearts < 3) { st.hearts++; hud.hearts(st.hearts); } }
       if (g.D.kind === 'river') jump(13); if (segs[g.n - 1] && segs[g.n - 1].D.kind === 'river') jump(15);
       if (g.n % 6 === 4) { st.big = g.D.sec + 1; Sound.play('boost'); }
@@ -171,10 +176,11 @@ const GameBridge = {
       press(id, down) {
         if (!down || st.over) return;
         if (id === 'jump') { st.buf = .16; return; }
-        const l = clamp(st.lane + id, 0, 2); if (l !== st.lane) { st.lane = l; st.tilt = id; Sound.play('tap'); }
+        const l = clamp(st.lane + id, 0, 2); if (l !== st.lane) { st.lane = l; st.tilt = id; st.lt = st.t; Sound.play('tap'); }
       },
-      update(dt) {
-        st.t += dt; for (const k of ['stun', 'safe', 'mag', 'buf']) st[k] = Math.max(0, st[k] - dt);
+      update(real) {
+        // 게임 전체를 빠르게 돌립니다. 단계가 오를수록 더 빨라집니다.
+        const dt = real * Math.min(1.5, (x.demo ? 1.1 : 1.27) + st.stage * .025); st.t += dt; for (const k of ['stun', 'safe', 'mag', 'buf']) st[k] = Math.max(0, st[k] - dt);
         const g = segAt(st.d), D = g.D; if (g.n !== st.stage) enter(g); while (segs[segs.length - 1].b < st.d + 150) extend();
         const goal = st.over ? 0 : g.v * (st.on > 0 ? 1.6 : 1) * (st.safe > 1.6 ? .55 : 1); st.v += (goal - st.v) * Math.min(1, dt * 3); st.d += st.v * dt; st.m = (st.m || 0) + st.v * dt; if (st.m > 4) { st.m -= 4; st.score += 5; hud.score(st.score); }
         if (st.on > 0 && (st.on -= dt) <= 0) { st.on = 0; st.safe = 1.3; } if (st.big > 0 && (st.big -= dt) <= 0) { st.big = 0; st.safe = 1.5; } hud.fever(st.on > 0 || st.big > 0); hud.boost(st.on > 0 ? st.on / 4 : st.boost, st.on > 0);
@@ -219,6 +225,7 @@ const GameBridge = {
               if (o.arc ? Math.abs(st.y - o.y) < 1.3 : st.y < top * .55) { if (hurt({ wave: '철썩! 파도를 뛰어넘어요', orb: '펑! 물방울 조심', truck: '빵! 트럭 조심' }[o.k] || '쿵! 조심조심')) { o.hit = 1; Stage.burst(st.x, 1, -1.5, 16, ['#ffffff', '#ffe03d']); if (!full) kill(o, (o.x - st.x || 1) * 4); } }
             }
           }
+          if (H && !full && !o.nm && !o.hit && z > .4 && z < 6 && dx > 1.2 && dx < 2.8 && st.y < 1 && st.t - (st.lt ?? -9) < .55 && !(st.on > 0) && !big) { o.nm = 1; gain(80, '아슬아슬! +80', st.x, 3, 'top'); Sound.play('good'); power(.07); }
           if (z > 13) gone();
         }
         warnL.forEach((m, l) => { m.visible = !!wl[l] && Math.floor(st.t * 8) % 2 === 0; });
@@ -239,9 +246,10 @@ const GameBridge = {
         const nx = segs[g.n + 1], k = nx && !B ? clamp((st.d - g.b + 40) / 40, 0, 1) : 0; water.material.color.copy(Stage.mood(D.mood, nx ? nx.D.mood : D.mood, k)); scene.fog.near = 55; scene.fog.far = 125; ridges.forEach(r => { r.visible = D.kind !== 'sky'; });
         ledM.color.copy(RB[Math.floor(st.t * 3) % 6]); air.material.opacity += ((D.kind === 'sky' ? .9 : 0) - air.material.opacity) * Math.min(1, dt * 2); if (D.kind === 'sky') { const q = wg.attributes.position; for (let i = 0; i < q.count; i++) { let z = q.getZ(i) + st.v * dt * .7; if (z > 8) z -= 60; q.setZ(i, z); } q.needsUpdate = true; }
         st.sv += ((1 - st.sq) * 260 - st.sv * 15) * dt; st.sq = clamp(st.sq + st.sv * dt, .5, 1.5); const sc = st.sc = lerp(st.sc || 1, big ? 2.5 : 1, Math.min(1, dt * 7)); st.tilt *= Math.max(0, 1 - dt * 6);
-        car.position.set(st.x, st.y + (st.on > 0 && st.y < .3 ? .35 : 0) + (D.kind === 'river' ? Math.sin(st.t * 6) * .07 : Math.abs(Math.sin(st.t * 18)) * .03), 0); car.scale.set(sc / Math.sqrt(st.sq), sc * st.sq, sc / Math.sqrt(st.sq)); car.rotation.set(clamp(st.vy * .035, -.4, .4) + (st.over ? st.over * 5 : 0), (st.x - LX[st.lane]) * .22, -(st.x - LX[st.lane]) * .12 - st.tilt * .1); car.visible = !(st.safe > 0 && !st.over && st.bub <= 0 && Math.floor(st.t * 12) % 2);
+        car.position.set(st.x, st.y + (st.on > 0 && st.y < .3 ? .35 : 0) + (D.kind === 'river' ? Math.sin(st.t * 6) * .07 : Math.abs(Math.sin(st.t * 18)) * .03), 0); car.scale.set(sc / Math.sqrt(st.sq), sc * st.sq, sc / Math.sqrt(st.sq)); car.rotation.set(clamp(st.vy * .035, -.4, .4) + (st.over ? st.over * 5 : 0), (st.x - LX[st.lane]) * .3, -(st.x - LX[st.lane]) * .17 - st.tilt * .14); car.visible = !(st.safe > 0 && !st.over && st.bub <= 0 && Math.floor(st.t * 12) % 2);
         tube.visible = D.kind === 'river'; flames.forEach(f => { f.visible = st.on > 0; f.scale.set(1, .8 + Math.random() * .7, 1); }); bubble.visible = st.bub > 0; bubble.position.set(st.x, st.y + .8, 0); pori.userData.tail.rotation.z = Math.sin(st.t * 16) * .5; pori.userData.head.rotation.z = st.tilt * -.25; du.head.rotation.z = st.tilt * -.2; wheel.rotation.z = st.tilt * .8; const cheer = st.y > 1.2 || st.on > 0; du.aL.rotation.x = lerp(du.aL.rotation.x, cheer ? -2.9 + Math.sin(st.t * 18) * .25 : -1.25, Math.min(1, dt * 12)); x.trail(st.x, st.y + .3, 1.6); if (pori.userData.cape) pori.userData.cape.rotation.x = .9 + Math.sin(st.t * 20) * .12;
-        const wantF = st.on > 0 ? 68 : 55; cam.fov += (wantF - cam.fov) * Math.min(1, dt * 4); st.cy = lerp(st.cy || 0, Math.max(0, st.y), Math.min(1, dt * 6)); const up = big ? 2.4 : B ? .6 : 0; st.up = lerp(st.up || 0, up, Math.min(1, dt * 3)); Stage.aim(0, 0, -6, -6, 15, 5); cam.position.set(st.x * .35, 6.7 + st.up + st.cy * .35, 11.8 + st.up); cam.lookAt(st.x * .25, 1.1 + st.cy * .4, -8);
+        const rush = clamp((st.v - 12) / 14, 0, 1) * (st.on > 0 ? 1.6 : 1); streak.material.opacity = Math.min(.75, rush * .5); for (let i = 0; i < SN; i++) { const q = sd[i]; q.z += st.v * dt * 1.9; if (q.z > 9) q.z -= 78; O3.position.set(q.x, q.y, q.z); O3.rotation.set(0, 0, 0); O3.scale.set(1, 1, .6 + rush * 1.2); O3.updateMatrix(); streak.setMatrixAt(i, O3.matrix); } streak.instanceMatrix.needsUpdate = true;
+        const wantF = st.on > 0 ? 76 : 60 + Math.min(5, st.stage); cam.fov += (wantF - cam.fov) * Math.min(1, dt * 4); st.cy = lerp(st.cy || 0, Math.max(0, st.y), Math.min(1, dt * 6)); const up = big ? 2.4 : B ? .6 : 0; st.up = lerp(st.up || 0, up, Math.min(1, dt * 3)); Stage.aim(0, 0, -6, -6, 15, 5); cam.position.set(st.x * .35, 6 + st.up + st.cy * .35, 11 + st.up); cam.lookAt(st.x * .25, 1.1 + st.cy * .4, -8);
       },
     };
   },
