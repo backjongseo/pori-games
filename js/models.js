@@ -2,36 +2,44 @@
 const PEOPLE = {
   seungho: { name: '승호', skin: '#e6b08a', top: '#24315c', pants: '#565b66', shoe: '#e9e4da' },
   myeongja: { name: '명자', skin: '#f2c7a6', top: '#6d6e74', pants: '#2c2d33', shoe: '#8c3f3a' },
-  jongseo: { name: '종서', skin: '#efb893', top: '#6a6b70', pants: '#8a7a5c', shoe: '#d8562f' },
+  jongseo: { name: '종서', skin: '#efb893', top: '#26282d', pants: '#8a7a5c', shoe: '#d8562f' },
   jongin: { name: '종인', skin: '#f3c4a4', top: '#ffffff', pants: '#3f62a0', shoe: '#e9e4da' },
+};
+// 귀 한 짝의 모양: 넓은 밑동에서 올라가 끝이 앞으로 넘어오는 납작한 삼각형
+const earShape = () => {
+  const path = new T3.CatmullRomCurve3([[0, -.09, 0], [0, .05, -.015], [0, .19, -.005], [0, .255, .06], [0, .215, .135], [0, .13, .165]].map(p => new T3.Vector3(...p))), N = 18, M = 14, P = [], I = [];
+  for (let i = 0; i <= N; i++) {
+    const t = i / N, c = path.getPoint(t), d = path.getTangent(t), w = .15 * Math.sqrt(Math.max(0, 1 - t ** 2.4)) * (1 - t * .3) + .002, h = .045 * Math.sqrt(Math.max(0, 1 - t ** 4)) + .002;
+    for (let j = 0; j < M; j++) { const a = j / M * Math.PI * 2, u = Math.sin(a) * h; P.push(Math.cos(a) * w, c.y - d.z * u, c.z + d.y * u); }
+  }
+  for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) { const a = i * M + j, b = i * M + (j + 1) % M; I.push(a, a + M, b, b, a + M, b + M); }
+  const g = new T3.BufferGeometry(); g.setAttribute('position', new T3.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals(); return g;
 };
 const Models = {
   person(key) {
     // 머리를 작게, 다리를 길게 한 어른 비율. 표정은 밝게 웃는 얼굴입니다.
-    const p = PEOPLE[key], g = new T3.Group(), big = key === 'jongseo', tee = big || key === 'jongin', wide = big ? 1.3 : key === 'myeongja' ? .9 : key === 'jongin' ? 1.04 : 1, HIP = .86;
-    const body = new Toy().box(.66 * wide, .8, big ? .5 : .4, .13, p.top, 0, HIP + .42, 0).box(.6 * wide, .2, big ? .45 : .38, .07, p.pants, 0, HIP - .02, 0).cyl(big ? .15 : .11, big ? .18 : .13, .16, p.skin, 0, HIP + .86, 0);
-    if (tee) body.tor(big ? .165 : .13, .03, big ? '#4c4e57' : '#e3e8f0', 0, HIP + .82, 0, 1.571);
+    const p = PEOPLE[key], g = new T3.Group(), tee = key === 'jongseo' || key === 'jongin', wide = key === 'jongseo' ? 1.14 : key === 'myeongja' ? .9 : key === 'jongin' ? 1.04 : 1, HIP = .86;
+    const body = new Toy().box(.66 * wide, .8, .4, .13, p.top, 0, HIP + .42, 0).box(.6 * wide, .2, .38, .07, p.pants, 0, HIP - .02, 0).cyl(.11, .13, .16, p.skin, 0, HIP + .86, 0);
+    if (key === 'jongin') body.tor(.13, .03, '#e3e8f0', 0, HIP + .82, 0, 1.571);
     if (key === 'seungho') body.box(.035, .78, .03, .01, '#c9d62e', .05, HIP + .44, .2, 0, 0, .16).box(.42, .14, .34, .05, '#2c3a63', 0, HIP + .82, -.02);
     if (key === 'myeongja') body.box(.2, .5, .03, .01, '#1d1d21', 0, HIP + .58, .195).box(.11, .56, .05, .02, '#7e7f86', -.14, HIP + .54, .2, 0, 0, -.2).box(.11, .56, .05, .02, '#7e7f86', .14, HIP + .54, .2, 0, 0, .2);
-    const H = new Toy(); H.ball(.36, p.skin, 0, 0, 0, big ? 1.05 : .92, 1.06, .95).ball(.07, p.skin, big ? -.385 : -.34, -.02, 0).ball(.07, p.skin, big ? .385 : .34, -.02, 0).ball(.05, new T3.Color(p.skin).offsetHSL(0, 0, -.07), 0, -.05, .345, .9, 1.1, 1);
+    const H = new Toy(); H.ball(.36, p.skin, 0, 0, 0, .92, 1.06, .95).ball(.07, p.skin, -.34, -.02, 0).ball(.07, p.skin, .34, -.02, 0).ball(.05, new T3.Color(p.skin).offsetHSL(0, 0, -.07), 0, -.05, .345, .9, 1.1, 1);
     H.ball(.044, '#1c1718', -.125, .03, .32, 1, 1.25, .8).ball(.044, '#1c1718', .125, .03, .32, 1, 1.25, .8).ball(.014, '#ffffff', -.112, .05, .355).ball(.014, '#ffffff', .138, .05, .355).tor(.085, .017, '#a8322c', 0, -.125, .318, .3, 0, Math.PI + .35, Math.PI - .7).ball(.05, '#ff9d8a', -.2, -.09, .265, 1.1, .7, .4, 0).ball(.05, '#ff9d8a', .2, -.09, .265, 1.1, .7, .4);
     H.box(.11, .024, .02, .008, '#2b2321', -.125, .1, .33).box(.11, .024, .02, .008, '#2b2321', .125, .1, .33);
     if (key === 'seungho') H.ball(.365, '#22201f', 0, .05, -.06, .96, .95, .95).ball(.385, '#1c2850', 0, .15, -.02, 1, .72, 1).box(.5, .045, .34, .02, '#17213f', 0, .16, .37, .16);
     else if (key === 'myeongja') { const hc = ['#3d2722', '#4a302a', '#35211d'], R = makeRng(5); H.ball(.4, hc[0], 0, .07, -.09, 1, 1, .92); for (let i = 0; i < 34; i++) { const a = R() * 6.28, y = -.34 + R() * .8, r = Math.sqrt(Math.max(0, .21 - (y - .05) ** 2)) + .02, X = Math.sin(a) * r, Z = Math.cos(a) * r - .06; if (Z > .12 && y < .22) continue; H.ball(.1 + R() * .05, hc[i % 3], X, y + .04, Z); } [-.2, -.05, .1, .22].forEach((X, i) => H.ball(.09, hc[i % 3], X, .29 - Math.abs(X) * .3, .25)); H.tor(.09, .013, '#22242a', -.125, .03, .355).tor(.09, .013, '#22242a', .125, .03, .355).box(.07, .016, .016, .005, '#22242a', 0, .045, .37); }
-    else if (big) { // 짧게 깎은 머리, 넓은 이마, 턱수염
-      H.ball(.372, '#211c1b', 0, .065, -.07, 1.06, 1.01, .95).ball(.265, '#a47c67', 0, -.205, .035, 1.16, .78, 1).box(.2, .022, .02, .008, '#7a5a4c', 0, -.098, .336).box(.13, .034, .02, .01, '#2b2321', -.13, .125, .335, 0, 0, .12).box(.13, .034, .02, .01, '#2b2321', .13, .125, .335, 0, 0, -.12);
-    } else { // 이마를 덮은 검은 곱슬 앞머리
+    else if (key === 'jongseo') H.ball(.37, '#241d1b', 0, .03, -.05, 1, .92, .93).cyl(.27, .37, .28, '#79805f', 0, .3, 0, 0, 0, 0, 14).cyl(.37, .56, .12, '#6b7253', 0, .15, 0, 0, 0, 0, 14).ball(.1, '#191a1f', -.13, .32, .31, 1, .75, .4, -.3).ball(.1, '#191a1f', .13, .32, .31, 1, .75, .4, -.3).ball(.07, '#4d3a32', 0, -.27, .27, 1.1, .8, .6).box(.17, .024, .02, .008, '#4d3a32', 0, -.13, .335);
+    else { // 이마를 덮은 검은 곱슬 앞머리
       H.ball(.385, '#17161b', 0, .08, -.065, .97, .99, .93); const c = ['#17161b', '#24222a', '#1d1c22'];
       [[-.27, .16, .19, .1], [-.2, .24, .245, .11], [-.08, .28, .275, .11], [.05, .27, .28, .115], [.17, .25, .25, .11], [.26, .17, .19, .1], [-.14, .37, .1, .13], [.02, .4, .08, .14], [.17, .36, .08, .13], [-.3, .05, .09, .08], [.3, .05, .09, .08], [0, .36, -.14, .16]].forEach(([X, y, Z, r], i) => H.ball(r, c[i % 3], X, y, Z, 1.15, .85, 1, 0, 0, i % 2 ? .5 : -.4));
       H.ball(.03, '#e88f86', 0, -.2, .322, 1.5, .55, .6);
     }
     const head = H.mesh(); head.position.y = HIP + 1.24;
     const leg = () => new Toy().box(.22 * wide, .78, .24, .07, p.pants, 0, -.38, 0).box(.2, .12, .36, .05, p.shoe, 0, -.78, .06).mesh();
-    const arm = (ink) => { if (!tee) return new Toy().box(.18, .68, .2, .07, p.top, 0, -.28, 0).ball(.085, p.skin, 0, -.68, 0).mesh();
-      const k = big ? 1.25 : 1, t = new Toy().box(.2 * k, .32, .22 * k, .07, p.top, 0, -.12, 0).box(.14 * k, .5, .15 * k, .06, p.skin, 0, -.46, 0).ball(.085 * k, p.skin, 0, -.74, 0);
-      if (ink) t.box(.012, .13, .09, .004, '#6f6a72', .087, -.5, 0).box(.014, .03, .13, .004, '#6f6a72', .087, -.42, 0).tor(.03, .008, '#6f6a72', .09, -.6, 0, 0, 1.571); return t.mesh(); };
-    const aL = arm(), aR = arm(big), lL = leg(), lR = leg(), sh = .42 * wide; aL.position.set(-sh, HIP + .72, 0); aR.position.set(sh, HIP + .72, 0); aL.rotation.z = -.1; aR.rotation.z = .1; lL.position.set(-.16, HIP - .02, 0); lR.position.set(.16, HIP - .02, 0);
-    g.add(body.mesh(), head, aL, aR, lL, lR); g.scale.setScalar({ jongseo: 1.03, jongin: 1, seungho: .97, myeongja: .87 }[key]);
+    const arm = () => { if (!tee) return new Toy().box(.18, .68, .2, .07, p.top, 0, -.28, 0).ball(.085, p.skin, 0, -.68, 0).mesh();
+      return new Toy().box(.2, .32, .22, .07, p.top, 0, -.12, 0).box(.14, .5, .15, .06, p.skin, 0, -.46, 0).ball(.085, p.skin, 0, -.74, 0).mesh(); };
+    const aL = arm(), aR = arm(), lL = leg(), lR = leg(), sh = .42 * wide; aL.position.set(-sh, HIP + .72, 0); aR.position.set(sh, HIP + .72, 0); aL.rotation.z = -.1; aR.rotation.z = .1; lL.position.set(-.16, HIP - .02, 0); lR.position.set(.16, HIP - .02, 0);
+    g.add(body.mesh(), head, aL, aR, lL, lR); g.scale.setScalar({ jongseo: 1.03, jongin: 1.03, seungho: .97, myeongja: .87 }[key]);
     g.userData = { head, aL, aR, lL, lR, HIP, walk(t, k = 1) { const s = Math.sin(t) * .62 * k; lL.rotation.x = s; lR.rotation.x = -s; aL.rotation.x = -s * .8; aR.rotation.x = s * .8; g.position.y = (g.userData.y || 0) + Math.abs(Math.cos(t)) * .06 * k; }, sit() { lL.rotation.x = lR.rotation.x = -1.45; } };
     return g;
   },
@@ -44,9 +52,9 @@ const Models = {
     H.ball(.04, '#1b1412', -.13, .06, .27).ball(.04, '#1b1412', .13, .06, .27).box(.1, .014, .02, .005, '#6d4a3c', 0, -.17, .46);
     const h0 = H.parts.length, b0 = b.parts.length; Closet.dress(wear, H, b); const fit = new T3.Matrix4().makeScale(.74, .74, .74); for (let i = h0; i < H.parts.length; i++) H.parts[i][2].premultiply(fit); const fb = new T3.Matrix4().makeScale(.78, .78, .78).setPosition(0, .32, .08); for (let i = b0; i < b.parts.length; i++) b.parts[i][2].premultiply(fb);
     const head = H.mesh(); head.position.set(0, 1.32, .62);
-    // 귀는 따로 움직입니다. flap(k): 0이면 늘어지고 1이면 활짝 펴집니다.
-    const ears = [-1, 1].map(s => { const m = new Toy().ball(.13, E, s * .08, .03, 0, .75, 1.15, .4, .1, 0, s * -.75).ball(.1, C, s * .15, -.02, .07, .75, 1, .4, .5, 0, s * -.95).mesh(); m.position.set(s * .18, .19, 0); head.add(m); return m; });
-    const flap = k => ears.forEach((m, i) => { const s = i ? 1 : -1; m.rotation.z = s * k * .95; m.scale.setScalar(1 + Math.max(0, k) * .3); });
+    // 풍산개 귀: 쫑긋 서다가 끝이 반쯤 앞으로 접힙니다. 한쪽에 하나씩, 따로 움직입니다. flap(k): 0이면 평소, 1이면 옆으로 활짝 펴집니다.
+    const ears = [-1, 1].map(s => { const m = new Toy().add(geo('ear', earShape), E).mesh(); m.position.set(s * .17, .2, -.02); m.rotation.y = s * .3; head.add(m); return m; });
+    const flap = k => ears.forEach((m, i) => { const s = i ? 1 : -1; m.rotation.z = -s * (.28 + k * .5); m.scale.setScalar(1 + Math.max(0, k) * .18); }); flap(0);
     const tail = new Toy().ball(.1, W, 0, .05, -.05).ball(.12, W, 0, .18, -.14).ball(.12, C, 0, .32, -.15).ball(.09, W, 0, .43, -.09).mesh(); tail.position.set(0, .9, -.74);
     const leg = () => new Toy().cyl(.1, .07, .56, W, 0, -.25, 0, 0, 0, 0, 8).ball(.09, W, 0, -.52, .04, 1, .65, 1.35).mesh();
     const L = [[-.17, .34], [.17, .34], [-.17, -.52], [.17, -.52]].map(([X, Z]) => { const l = leg(); l.position.set(X, .56, Z); g.add(l); return l; }); g.add(b.mesh(), head, tail);

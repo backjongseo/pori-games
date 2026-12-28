@@ -7,8 +7,8 @@ const DRIVE = [
 const GameBridge = {
   id: 'bridge', name: '건너건너 소양강다리', place: '뛰고 밟고 피하는 여섯 단계', hand: true, goals: [6000, 18000, 36000],
   how: '뛰고 밟으며 달리세요',
-  steps: ['아래 버튼을 [왼쪽, 오른쪽으로 밀면] 길을 바꿔요. 화면 어디를 밀어도 됩니다.', '화면을 [톡 누르면] 점프! 구멍을 건너고, 앞차 지붕을 [밟으면] 통통 튀며 점수가 쌓여요.', '단계마다 길이 바뀝니다. 대왕 물고기도 물리쳐 보세요!'],
-  pads: [{ id: 'swipe', swipe: 1, label: '밀어서 이동', sub: '톡 누르면 점프' }],
+  steps: ['아래 동그라미를 [왼쪽, 오른쪽으로 밀면] 길을 바꿔요. 화면 어디를 밀어도 됩니다.', '화면을 [톡 누르면] 점프! 구멍을 건너고, 앞차 지붕을 [밟으면] 통통 튀며 점수가 쌓여요.', '단계마다 길이 바뀝니다. 대왕 물고기도 물리쳐 보세요!'],
+  pads: [{ id: 'swipe', swipe: 1, label: '밀면 이동, 톡 누르면 점프' }],
   keys: [{ id: -1, key: 'ArrowLeft', go: 'l' }, { id: 'jump', key: 'ArrowUp', sun: 1 }, { id: 1, key: 'ArrowRight', go: 'r' }], // 자판과 시범에서 쓰는 동작
   demo: {
     caps: { side: '옆으로 [쓱 밀면] 길을 바꿔요', jump: '화면을 [톡 누르면] 점프!', stomp: '차 지붕을 [밟으면] 통통 튀어요!' },
@@ -176,7 +176,7 @@ const GameBridge = {
       press(id, down) {
         if (!down || st.over) return;
         if (id === 'jump') { st.buf = .16; return; }
-        const l = clamp(st.lane + id, 0, 2); if (l !== st.lane) { st.lane = l; st.tilt = id; st.lt = st.t; Sound.play('tap'); }
+        const l = clamp(st.lane + id, 0, 2); if (l !== st.lane) { st.lane = l; st.tilt = id; st.lt = st.t; hud.lane(l); Sound.play('tap'); }
       },
       update(real) {
         // 게임 전체를 빠르게 돌립니다. 단계가 오를수록 더 빨라집니다.
